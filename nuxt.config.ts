@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { LESSONS } from './app/utils/lessons'
+
+const firebaseFile: Record<string, string> = existsSync('./firebase.config.json') ? JSON.parse(readFileSync('./firebase.config.json', 'utf8')) : {}
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
@@ -7,10 +10,10 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       firebase: {
-        apiKey: process.env.NUXT_PUBLIC_FIREBASE_API_KEY || '',
-        authDomain: process.env.NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN || '',
-        projectId: process.env.NUXT_PUBLIC_FIREBASE_PROJECT_ID || '',
-        appId: process.env.NUXT_PUBLIC_FIREBASE_APP_ID || '',
+        apiKey: process.env.NUXT_PUBLIC_FIREBASE_API_KEY || firebaseFile.apiKey || '',
+        authDomain: process.env.NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN || firebaseFile.authDomain || '',
+        projectId: process.env.NUXT_PUBLIC_FIREBASE_PROJECT_ID || firebaseFile.projectId || '',
+        appId: process.env.NUXT_PUBLIC_FIREBASE_APP_ID || firebaseFile.appId || '',
       },
     },
   },
