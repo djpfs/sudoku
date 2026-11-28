@@ -33,6 +33,11 @@ export function persisted<T>(key: string, initial: () => T, merge = false): Ref<
     } catch {}
   }
   const r = ref(value) as Ref<T>
+  if (typeof localStorage !== 'undefined' && value !== null && value !== undefined && !skip.has(key)) {
+    try {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify(value))
+    } catch {}
+  }
   effectScope(true).run(() =>
     watch(
       r,
