@@ -60,9 +60,9 @@ export function winsIn(records: MatchRecord[], level: Level) {
   return records.filter((r) => r.level === level && r.result === 'won').length
 }
 
-export function isUnlocked(records: MatchRecord[], level: Level) {
+export function isUnlocked(records: MatchRecord[], level: Level, bypass = false) {
   const info = levelInfo(level)
-  if (!info.unlock) return true
+  if (!info.unlock || bypass) return true
   return winsIn(records, info.unlock.from) >= info.unlock.wins
 }
 

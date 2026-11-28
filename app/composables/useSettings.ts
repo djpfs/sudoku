@@ -28,6 +28,7 @@ export interface Settings {
   bestMove: boolean
   saveGame: boolean
   recordAbandoned: boolean
+  unlockAll: boolean
 }
 
 export const defaultSettings = (): Settings => ({
@@ -58,6 +59,7 @@ export const defaultSettings = (): Settings => ({
   bestMove: true,
   saveGame: true,
   recordAbandoned: true,
+  unlockAll: false,
 })
 
 export const useSettings = () => persisted<Settings>('sudoku:settings', defaultSettings, true)
