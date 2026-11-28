@@ -12,6 +12,10 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@vite-pwa/nuxt'],
+  routeRules: {
+    '/sw.js': { headers: { 'cache-control': 'no-cache, no-store, must-revalidate' } },
+    '/manifest.webmanifest': { headers: { 'cache-control': 'no-cache' } },
+  },
   nitro: {
     prerender: {
       routes: LESSONS.map((l) => `/me/howto/${l.id}`),
@@ -66,8 +70,8 @@ export default defineNuxtConfig({
       cleanupOutdatedCaches: true,
     },
     client: {
+      registerPlugin: false,
       installPrompt: false,
-      periodicSyncForUpdates: 900,
     },
     devOptions: {
       enabled: false,
