@@ -1,16 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DOMAIN="${1:-}"
+DOMAIN="${1:-sudoku.mylinks.dev}"
 PROJECT_ID="${2:-sudoku-$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 6)}"
 LOCATION="${FIRESTORE_LOCATION:-southamerica-east1}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-
-if [ -z "$DOMAIN" ]; then
-  echo "Uso: scripts/setup-firebase.sh <dominio-do-site> [id-do-projeto]"
-  echo "Exemplo: scripts/setup-firebase.sh sudoku-psi-sepia.vercel.app"
-  exit 1
-fi
 
 for bin in firebase gcloud curl node; do
   command -v "$bin" >/dev/null || { echo "Falta instalar: $bin"; exit 1; }
