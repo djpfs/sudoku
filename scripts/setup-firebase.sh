@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
 set -euo pipefail
+trap 'echo; echo "Erro na linha $LINENO: $BASH_COMMAND" >&2; echo "Copie a saída acima e envie para análise." >&2' ERR
 
 DOMAIN="${1:-sudoku.mylinks.dev}"
-PROJECT_ID="${2:-sudoku-$(LC_ALL=C tr -dc 'a-z0-9' </dev/urandom | head -c 6)}"
-LOCATION="${FIRESTORE_LOCATION:-southamerica-east1}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SAVED=""
+if [ -f "$ROOT/firebase.config.json" ]; then
+  SAVED="$(node -e "try{process.stdout.write(require('$ROOT/firebase.config.json').projectId||'')}catch(e){}" 2>/dev/null || true)"
+fi
+PROJECT_ID="${2:-${SAVED:-sudoku-$(printf '%05d%05d' "$RANDOM" "$RANDOM" | cut -c1-8)}}"
+
+echo "Configurando login com Google para $DOMAIN"
+LOCATION="${FIRESTORE_LOCATION:-southamerica-east1}"
 
 for bin in firebase gcloud curl node; do
   command -v "$bin" >/dev/null || { echo "Falta instalar: $bin"; exit 1; }
 done
+
+echo "==> Contas"
+echo "    firebase: $(firebase login:list 2>/dev/null | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:].-]+' | head -1 || true)"
+echo "    gcloud:   $(gcloud config get-value account 2>/dev/null || true)"
 
 echo "==> Projeto: $PROJECT_ID"
 if ! firebase projects:list --json | node -e "const d=JSON.parse(require('fs').readFileSync(0));process.exit((d.result||[]).some(p=>p.projectId==='$PROJECT_ID')?0:1)"; then
