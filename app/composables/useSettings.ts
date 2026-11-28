@@ -22,6 +22,8 @@ export interface Settings {
   autoRemoveNotes: boolean
   highlightCombos: boolean
   bestMove: boolean
+  saveGame: boolean
+  recordAbandoned: boolean
 }
 
 export const defaultSettings = (): Settings => ({
@@ -31,14 +33,14 @@ export const defaultSettings = (): Settings => ({
   sound: false,
   vibration: true,
   solvedAnimation: true,
-  autoLock: true,
+  autoLock: false,
   timer: true,
   animatedScore: true,
   statsMessages: true,
   smartHints: true,
   sameNumberInput: true,
-  mistakeLimit: true,
-  autoCheck: true,
+  mistakeLimit: false,
+  autoCheck: false,
   highlightDuplicates: true,
   highlightAreas: true,
   highlightIdentical: true,
@@ -46,6 +48,8 @@ export const defaultSettings = (): Settings => ({
   autoRemoveNotes: true,
   highlightCombos: true,
   bestMove: true,
+  saveGame: true,
+  recordAbandoned: true,
 })
 
 export const useSettings = () => persisted<Settings>('sudoku:settings', defaultSettings, true)

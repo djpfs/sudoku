@@ -9,6 +9,13 @@ const themes: { id: ThemeMode; label: string; icon: string }[] = [
   { id: 'dark', label: 'Escuro', icon: 'moon' },
 ]
 
+const canVibrate = ref(true)
+const canWake = ref(true)
+onMounted(() => {
+  canVibrate.value = 'vibrate' in navigator
+  canWake.value = 'wakeLock' in navigator
+})
+
 function setTheme(id: ThemeMode) {
   s.value.theme = id
   if (id === 'light' || id === 'sepia') s.value.lightVariant = id
@@ -48,7 +55,9 @@ function setTheme(id: ThemeMode) {
           <Toggle v-model="s[row.k]" />
         </label>
       </div>
-      <p class="-mt-2 px-5 text-[13px] text-muted">Com o bloqueio automático desligado, a tela permanece acesa durante a partida.</p>
+      <p class="-mt-2 px-5 text-[13px] leading-snug text-muted">
+        Com o bloqueio automático desligado, a tela permanece acesa durante a partida.<template v-if="!canWake"> Este navegador não permite manter a tela acesa.</template><template v-if="!canVibrate"> Este navegador não permite vibração (o Safari do iPhone não oferece esse recurso).</template>
+      </p>
 
       <SettingRow v-model="s.animatedScore" label="Pontuação animada" description="Exibir pontos obtidos em cada jogada" />
       <SettingRow v-model="s.statsMessages" label="Mensagens estatísticas" description="Exibir mensagens sobre seu desempenho e recordes ao concluir um nível" />

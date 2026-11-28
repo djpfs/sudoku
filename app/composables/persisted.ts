@@ -1,6 +1,24 @@
 import { effectScope, ref, watch, type Ref } from 'vue'
 
 const cache = new Map<string, Ref<unknown>>()
+const skip = new Set<string>()
+
+export function setPersist(key: string, enabled: boolean) {
+  if (enabled) {
+    skip.delete(key)
+    const r = cache.get(key)
+    if (r) {
+      try {
+        localStorage.setItem(key, JSON.stringify(r.value))
+      } catch {}
+    }
+  } else {
+    skip.add(key)
+    try {
+      localStorage.removeItem(key)
+    } catch {}
+  }
+}
 
 export function persisted<T>(key: string, initial: () => T, merge = false): Ref<T> {
   if (cache.has(key)) return cache.get(key) as Ref<T>
@@ -19,6 +37,7 @@ export function persisted<T>(key: string, initial: () => T, merge = false): Ref<
     watch(
       r,
       (v) => {
+        if (skip.has(key)) return
         try {
           if (v === null || v === undefined) localStorage.removeItem(key)
           else localStorage.setItem(key, JSON.stringify(v))
