@@ -66,7 +66,7 @@ export default defineNuxtConfig({
     },
     workbox: {
       navigateFallback: '/',
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,json}'],
+      globPatterns: ['**/*.{js,css,png,svg,ico,json}', 'index.html'],
       cleanupOutdatedCaches: true,
     },
     client: {
