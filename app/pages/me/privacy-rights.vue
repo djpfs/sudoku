@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { exportData, importData, deleteAll, usage, lastBackup } = useData()
 const storage = useStorageStatus()
+const { state: cloud, deleteCloud } = useCloud()
+const confirmCloud = ref(false)
 const { installed } = useInstall()
 const confirm = ref(false)
 const failed = ref(false)
@@ -14,7 +16,7 @@ async function doImport() {
 }
 
 const rights = [
-  { icon: 'info', title: 'Saber quais dados existem', text: 'O app guarda apenas suas configurações, o jogo em andamento, o histórico de partidas e as solicitações de ajuda que você criar.' },
+  { icon: 'info', title: 'Saber quais dados existem', text: 'O app guarda apenas suas configurações, o jogo em andamento, o histórico de partidas e as solicitações de ajuda que você criar. Se você entrar com Google, histórico, prêmios e configurações também ficam na sua conta.' },
   { icon: 'download', title: 'Acessar e levar seus dados', text: 'Baixe tudo em um arquivo JSON legível e importe em outro aparelho quando quiser.' },
   { icon: 'pencil', title: 'Corrigir', text: 'Ajuste preferências a qualquer momento em Configurações e Preferências de privacidade.' },
   { icon: 'trash', title: 'Eliminar', text: 'Apague definitivamente todos os dados deste aparelho com um toque.' },
@@ -29,7 +31,7 @@ const rights = [
         <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/20"><Icon name="shield" :size="30" /></span>
         <div>
           <div class="text-lg font-extrabold leading-tight">Seus dados ficam com você</div>
-          <div class="mt-1 text-sm opacity-90">Nada é enviado para servidores. Sem contas, anúncios, cookies de rastreamento ou analytics.</div>
+          <div class="mt-1 text-sm">Sem anúncios, cookies de rastreamento ou analytics. A conta Google é opcional e serve só para guardar seu progresso.</div>
         </div>
       </div>
 
@@ -63,16 +65,26 @@ const rights = [
       </div>
       <p v-if="!storage.persisted" class="px-2 text-[13px] leading-relaxed text-muted">
         {{ installed ? 'O sistema ainda não garantiu que os dados ficarão guardados para sempre.' : 'Jogando pelo navegador, o iPhone pode apagar os dados de sites que ficam alguns dias sem uso.' }}
-        Instale o app na tela inicial e exporte um backup de vez em quando para não perder nada.
+        Para não perder nada, entre com sua conta Google em Configurações ou exporte um backup de vez em quando.
       </p>
 
       <div class="flex flex-col gap-3">
         <button class="press w-full rounded-full py-4 font-bold text-white" style="background: var(--primary-strong)" @click="exportData">Exportar meus dados</button>
         <button class="press w-full rounded-full bg-surface py-4 font-bold text-primary" @click="doImport">Importar dados</button>
         <p v-if="failed" class="text-center text-sm" style="color: var(--danger)">Arquivo inválido. Use um arquivo exportado por este app.</p>
-        <button class="press w-full rounded-full py-4 font-bold" style="color: var(--danger)" @click="confirm = true">Apagar todos os meus dados</button>
+        <button class="press w-full rounded-full py-4 font-bold" style="color: var(--danger)" @click="confirm = true">Apagar os dados deste aparelho</button>
+        <button v-if="cloud.user" class="press w-full rounded-full py-4 font-bold" style="color: var(--danger)" @click="confirmCloud = true">Apagar meus dados da nuvem</button>
       </div>
     </div>
+
+    <Sheet v-model="confirmCloud">
+      <div class="p-6 text-center">
+        <h3 class="text-xl font-bold">Apagar dados da nuvem?</h3>
+        <p class="mt-2 text-sm text-muted">O progresso guardado na sua conta Google será removido e você sairá da conta. Os dados deste aparelho continuam aqui.</p>
+        <button class="press mt-6 w-full rounded-full py-4 font-bold text-white" style="background: var(--danger)" @click="(confirmCloud = false), deleteCloud()">Apagar da nuvem</button>
+        <button class="press mt-2 w-full rounded-full py-4 font-semibold text-primary" @click="confirmCloud = false">Cancelar</button>
+      </div>
+    </Sheet>
 
     <Sheet v-model="confirm">
       <div class="p-6 text-center">
