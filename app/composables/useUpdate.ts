@@ -6,6 +6,7 @@ const state = reactive({
   applying: false,
   checking: false,
   supported: false,
+  offline: 'pending' as 'pending' | 'ready' | 'unavailable',
   lastCheck: 0,
 })
 
@@ -98,14 +99,22 @@ async function check(force = false) {
 }
 
 export async function startUpdates() {
-  if (started || typeof window === 'undefined' || !('serviceWorker' in navigator)) return
+  if (started || typeof window === 'undefined') return
   started = true
+  if (!('serviceWorker' in navigator)) {
+    state.offline = 'unavailable'
+    return
+  }
   state.supported = true
+  if (hasController()) state.offline = 'ready'
   try {
     registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
   } catch {
+    state.offline = hasController() ? 'ready' : 'unavailable'
     return
   }
+  navigator.serviceWorker.ready.then(() => (state.offline = 'ready'))
+  navigator.serviceWorker.addEventListener('controllerchange', () => (state.offline = 'ready'))
   track(registration)
   check(true)
   document.addEventListener('visibilitychange', () => {
