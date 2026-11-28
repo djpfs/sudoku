@@ -101,6 +101,7 @@ export function useGame() {
   function record(result: 'won' | 'lost' | 'abandoned', score = 0) {
     const g = game.value
     if (!g) return
+    if (result === 'abandoned' && !settings.value.recordAbandoned) return
     history.value.push({
       id: g.id,
       level: g.level,
@@ -255,9 +256,11 @@ export function useGame() {
     if (!correct) {
       g.mistakes++
       g.lastCorrectAt = 0
-      fx.shake++
-      sound('error')
-      buzz([30, 40, 30])
+      if (settings.value.autoCheck || settings.value.mistakeLimit) {
+        fx.shake++
+        sound('error')
+        buzz([30, 40, 30])
+      } else sound('place')
       if (settings.value.mistakeLimit && g.mistakes >= MAX_MISTAKES) {
         g.status = 'over'
         ui.lockedDigit = null

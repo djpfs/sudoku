@@ -1,15 +1,13 @@
 <script setup lang="ts">
-defineProps<{ label: string; icon: string; color: string; to?: string; detail?: string }>()
-defineEmits<{ click: [] }>()
+import { NuxtLink } from '#components'
+
+const props = defineProps<{ label: string; icon: string; color: string; to?: string; detail?: string }>()
+const emit = defineEmits<{ click: [] }>()
+const tag = computed(() => (props.to ? NuxtLink : 'button'))
 </script>
 
 <template>
-  <component
-    :is="to ? resolveComponent('NuxtLink') : 'button'"
-    :to="to"
-    class="menu-row press flex w-full items-center gap-4 pl-4 text-left"
-    @click="$emit('click')"
-  >
+  <component :is="tag" :to="to" :type="to ? undefined : 'button'" class="menu-row press flex w-full items-center gap-4 pl-4 text-left" @click="!to && emit('click')">
     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] text-white" :style="{ background: color }">
       <Icon :name="icon" :size="20" :stroke="2.2" />
     </span>

@@ -15,6 +15,13 @@ watchEffect(() => {
 })
 
 useInstall()
+useGame()
+
+watch(
+  () => settings.value.saveGame,
+  (v) => setPersist('sudoku:game', v),
+  { immediate: true },
+)
 </script>
 
 <template>

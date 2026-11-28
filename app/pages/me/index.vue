@@ -1,12 +1,6 @@
 <script setup lang="ts">
 const { canInstall, install } = useInstall()
 const history = useHistory()
-const confirmReset = ref(false)
-
-function resetAll() {
-  for (const k of ['sudoku:history', 'sudoku:game', 'sudoku:settings']) localStorage.removeItem(k)
-  location.href = '/'
-}
 </script>
 
 <template>
@@ -30,25 +24,22 @@ function resetAll() {
 
       <div class="card mt-2 overflow-hidden">
         <MenuRow label="Configurações" icon="settings" color="#ff453a" to="/me/settings" />
-        <MenuRow label="Histórico de partidas" icon="history" color="#5e5ce6" to="/me/history" :detail="history.length ? String(history.length) : undefined" />
+        <MenuRow label="Histórico de partidas" icon="history" color="#ff375f" to="/me/history" :detail="history.length ? String(history.length) : undefined" />
         <MenuRow label="Como jogar" icon="cap" color="#ff9f0a" to="/me/howto" />
         <MenuRow label="Regras" icon="book" color="#12b5cb" to="/me/rules" />
       </div>
 
       <div class="card overflow-hidden">
-        <MenuRow v-if="canInstall" label="Instalar aplicativo" icon="download" color="#30d158" @click="install" />
+        <MenuRow label="Ajuda" icon="help" color="#30d158" to="/me/help" />
+        <MenuRow label="Solicitações de ajuda" icon="mail" color="#5e5ce6" to="/me/requests" />
         <MenuRow label="Sobre o jogo" icon="info" color="#2f86f0" to="/me/about" />
-        <MenuRow label="Apagar todos os dados" icon="trash" color="#8e8e93" @click="confirmReset = true" />
+        <MenuRow label="Direito à privacidade" icon="clipboard" color="#6d5ce6" to="/me/privacy-rights" />
+        <MenuRow label="Preferências de privacidade" icon="userCheck" color="#12b5cb" to="/me/privacy-preferences" />
+      </div>
+
+      <div v-if="canInstall" class="card overflow-hidden">
+        <MenuRow label="Instalar aplicativo" icon="download" color="#30d158" @click="install" />
       </div>
     </div>
-
-    <Sheet v-model="confirmReset">
-      <div class="p-6 text-center">
-        <h3 class="text-xl font-bold">Apagar todos os dados?</h3>
-        <p class="mt-2 text-sm text-muted">Histórico, estatísticas, prêmios, níveis desbloqueados, jogo em andamento e configurações serão removidos deste dispositivo.</p>
-        <button class="press mt-6 w-full rounded-full py-4 font-bold text-white" style="background: var(--danger)" @click="resetAll">Apagar tudo</button>
-        <button class="press mt-2 w-full rounded-full py-4 font-semibold text-primary" @click="confirmReset = false">Cancelar</button>
-      </div>
-    </Sheet>
   </div>
 </template>
