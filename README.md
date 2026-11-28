@@ -30,7 +30,19 @@ Sudoku em Nuxt 4 e Tailwind CSS, instalável como PWA, mobile first e 100% offli
 
 ## Login com Google (opcional)
 
-Sem configuração, o app funciona normalmente e a opção de login fica escondida. Para ativar:
+Sem configuração, o app funciona normalmente e a opção de login fica escondida.
+
+### Configuração automática
+
+Com as CLIs `firebase` e `gcloud` logadas na sua conta, rode na raiz do projeto:
+
+```bash
+scripts/setup-firebase.sh <dominio-do-site> [id-do-projeto]
+```
+
+O script cria o projeto, o app Web, o Firestore com as regras de `firestore.rules`, autoriza o domínio e grava `firebase.config.json`. Falta só ativar o provedor Google no console (o script mostra o link) e fazer commit de `firebase.config.json`; não é preciso cadastrar variáveis na Vercel.
+
+### Configuração manual
 
 1. Crie um projeto em https://console.firebase.google.com (o plano gratuito é suficiente).
 2. Em **Authentication > Sign-in method**, ative o provedor **Google**.
@@ -41,7 +53,7 @@ Sem configuração, o app funciona normalmente e a opção de login fica escondi
    - `NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
    - `NUXT_PUBLIC_FIREBASE_PROJECT_ID`
    - `NUXT_PUBLIC_FIREBASE_APP_ID`
-6. Na Vercel, cadastre essas variáveis em **Settings > Environment Variables** e faça um novo deploy.
+6. Na Vercel, cadastre essas variáveis em **Settings > Environment Variables** e faça um novo deploy. Como alternativa, coloque os mesmos valores em `firebase.config.json` (chaves `apiKey`, `authDomain`, `projectId`, `appId`) e faça commit.
 
 Esses valores do Firebase são públicos por natureza; a proteção dos dados vem das regras do Firestore, que só permitem a cada usuário ler e gravar o próprio documento.
 
