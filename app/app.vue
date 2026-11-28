@@ -7,7 +7,7 @@ const themeColors = { light: '#f2f4f8', sepia: '#efe6d2', dark: '#111216' }
 
 useHead({
   htmlAttrs: { lang: 'pt-BR' },
-  meta: [{ name: 'theme-color', content: computed(() => themeColors[theme.value]) }],
+  meta: [{ name: 'theme-color', content: computed(() => themeColors[theme.value]), key: 'theme-color' }],
 })
 
 watchEffect(() => {
@@ -15,6 +15,7 @@ watchEffect(() => {
 })
 
 useGame()
+persisted<string>('sudoku:firstSeen', () => dateKey())
 
 watch(
   () => settings.value.saveGame,
