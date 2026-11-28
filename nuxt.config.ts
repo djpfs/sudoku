@@ -41,7 +41,7 @@ export default defineNuxtConfig({
     },
   },
   pwa: {
-    registerType: 'autoUpdate',
+    registerType: 'prompt',
     manifest: {
       name: 'Sudoku',
       short_name: 'Sudoku',
@@ -64,11 +64,10 @@ export default defineNuxtConfig({
       navigateFallback: '/',
       globPatterns: ['**/*.{js,css,html,png,svg,ico,json}'],
       cleanupOutdatedCaches: true,
-      clientsClaim: true,
-      skipWaiting: true,
     },
     client: {
       installPrompt: false,
+      periodicSyncForUpdates: 900,
     },
     devOptions: {
       enabled: false,
