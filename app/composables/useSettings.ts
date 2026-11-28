@@ -19,6 +19,7 @@ export interface Settings {
   highlightAreas: boolean
   highlightIdentical: boolean
   hideUsed: boolean
+  showRemaining: boolean
   autoRemoveNotes: boolean
   highlightCombos: boolean
   bestMove: boolean
@@ -45,6 +46,7 @@ export const defaultSettings = (): Settings => ({
   highlightAreas: true,
   highlightIdentical: true,
   hideUsed: true,
+  showRemaining: true,
   autoRemoveNotes: true,
   highlightCombos: true,
   bestMove: true,

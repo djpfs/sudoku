@@ -14,6 +14,10 @@ watchEffect(() => {
   if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme.value
 })
 
+watchEffect(() => {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('locked', route.path === '/game')
+})
+
 useGame()
 persisted<string>('sudoku:firstSeen', () => dateKey())
 
@@ -32,7 +36,8 @@ watch(
   <UpdatePrompt />
   <InstallSheet />
   <div
-    class="pointer-events-none fixed inset-0 z-[100] bg-black transition-opacity"
+    v-if="settings.brightness < 0.99"
+    class="pointer-events-none fixed inset-0 z-[100] bg-black"
     :style="{ opacity: Math.max(0, 1 - settings.brightness) * 0.85 }"
     aria-hidden="true"
   />

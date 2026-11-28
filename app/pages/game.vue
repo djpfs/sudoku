@@ -82,23 +82,25 @@ function lossRestart() {
 </script>
 
 <template>
-  <div v-if="game && info" class="game mx-auto flex min-h-[100dvh] max-w-5xl flex-col pt-safe pb-safe">
-    <header class="flex h-14 items-center px-2">
-      <NuxtLink to="/" class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Voltar">
-        <Icon name="back" :size="28" :stroke="2.4" />
-      </NuxtLink>
-      <div class="flex-1 text-center">
-        <div class="text-[26px] font-extrabold tabular-nums leading-none" style="color: var(--given)">{{ formatNumber(game.score) }}</div>
+  <div v-if="game && info" class="game mx-auto flex h-[100dvh] max-w-5xl flex-col overflow-hidden pt-safe pb-safe">
+    <header class="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center px-2">
+      <div class="flex justify-start">
+        <NuxtLink to="/" class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Voltar">
+          <Icon name="back" :size="28" :stroke="2.4" />
+        </NuxtLink>
       </div>
-      <button class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Tema" @click="themeOpen = !themeOpen">
-        <Icon name="palette" :size="26" />
-      </button>
-      <NuxtLink to="/me/settings" class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Configurações">
-        <Icon name="settings" :size="26" />
-      </NuxtLink>
+      <div class="text-center text-[26px] font-extrabold tabular-nums leading-none" style="color: var(--given)">{{ formatNumber(game.score) }}</div>
+      <div class="flex justify-end">
+        <button class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Tema" @click="themeOpen = !themeOpen">
+          <Icon name="palette" :size="26" />
+        </button>
+        <NuxtLink to="/me/settings" class="press flex h-11 w-11 items-center justify-center rounded-full text-primary" aria-label="Configurações">
+          <Icon name="settings" :size="26" />
+        </NuxtLink>
+      </div>
     </header>
 
-    <div class="layout flex flex-1 flex-col gap-3 px-2 lg:flex-row lg:items-center lg:justify-center lg:gap-10 lg:px-6">
+    <div class="layout flex min-h-0 flex-1 flex-col justify-evenly gap-3 px-2 pb-2 lg:flex-row lg:items-center lg:justify-center lg:gap-10 lg:px-6">
       <section class="board-col flex flex-col">
         <div class="mb-2 grid grid-cols-3 items-end px-2 text-[13px] text-muted">
           <div>
@@ -130,7 +132,7 @@ function lossRestart() {
         </div>
       </section>
 
-      <section class="controls relative mx-auto flex w-full max-w-[520px] flex-col gap-3 lg:max-w-[380px]">
+      <section class="controls relative mx-auto flex w-full max-w-[520px] flex-col gap-[clamp(8px,2dvh,22px)] lg:max-w-[380px]">
         <Transition name="pop">
           <div v-if="ui.hint" class="card fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-30 mx-auto flex max-w-[520px] flex-col gap-2 p-4 lg:absolute lg:inset-x-0 lg:bottom-0" style="box-shadow: var(--shadow); border: 1px solid var(--line)">
             <div class="flex items-center gap-2 font-bold text-primary"><Icon name="bulb" :size="20" />{{ ui.hint.title }}</div>
@@ -217,7 +219,7 @@ function lossRestart() {
 
 <style scoped>
 .board-size {
-  width: min(100%, calc(100dvh - 370px));
+  width: min(100%, calc(100dvh - 350px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
   min-width: min(100%, 300px);
 }
 @media (min-width: 1024px) {
@@ -233,7 +235,7 @@ function lossRestart() {
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  padding: 6px 0;
+  padding: clamp(4px, 1.2dvh, 12px) 0;
   font-size: 13px;
   font-weight: 600;
   border-radius: 16px;
