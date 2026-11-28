@@ -14,7 +14,6 @@ watchEffect(() => {
   if (typeof document !== 'undefined') document.documentElement.dataset.theme = theme.value
 })
 
-useInstall()
 useGame()
 
 watch(
@@ -30,6 +29,7 @@ watch(
   <TabBar v-if="showTabs" />
   <Loader />
   <UpdatePrompt />
+  <InstallSheet />
   <div
     class="pointer-events-none fixed inset-0 z-[100] bg-black transition-opacity"
     :style="{ opacity: Math.max(0, 1 - settings.brightness) * 0.85 }"

@@ -92,6 +92,8 @@ function doRestart() {
       </div>
     </div>
 
+    <InstallBanner />
+
     <div class="mt-auto flex flex-col items-center pt-6">
       <span class="text-[17px] text-muted">Maior pontuação geral</span>
       <span class="mt-1 flex items-center gap-2 text-[40px] font-extrabold tabular-nums">
