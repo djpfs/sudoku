@@ -3,6 +3,7 @@ import { LEVELS, levelInfo, type Level } from '~/utils/sudoku'
 
 const { game, isActive, start, startWeekly, restart } = useGame()
 const history = useHistory()
+const settings = useSettings()
 const bestScore = useBestScore()
 const sheet = ref(false)
 
@@ -11,7 +12,7 @@ const todayDone = computed(() => history.value.some((r) => r.daily === today && 
 const todayLevel = levelInfo(dailyLevel(today))
 
 const nextUnlock = computed(() => {
-  const l = LEVELS.find((x) => x.unlock && !isUnlocked(history.value, x.id))
+  const l = LEVELS.find((x) => x.unlock && !isUnlocked(history.value, x.id, settings.value.unlockAll))
   if (!l || !l.unlock) return null
   const wins = winsIn(history.value, l.unlock.from)
   return { level: l, from: levelInfo(l.unlock.from), wins, need: l.unlock.wins }

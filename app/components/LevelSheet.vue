@@ -6,10 +6,11 @@ const props = defineProps<{ showRestart?: boolean }>()
 const emit = defineEmits<{ pick: [level: Level, zen: boolean]; restart: [] }>()
 const zen = ref(false)
 const history = useHistory()
+const settings = useSettings()
 
 const rows = computed(() =>
   LEVELS.map((l) => {
-    const unlocked = isUnlocked(history.value, l.id)
+    const unlocked = isUnlocked(history.value, l.id, settings.value.unlockAll)
     const need = l.unlock ? Math.max(0, l.unlock.wins - winsIn(history.value, l.unlock.from)) : 0
     const progress = l.unlock ? Math.min(1, winsIn(history.value, l.unlock.from) / l.unlock.wins) : 1
     return { ...l, unlocked, need, progress, fromName: l.unlock ? levelInfo(l.unlock.from).name : '' }

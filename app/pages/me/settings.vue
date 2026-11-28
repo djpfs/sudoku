@@ -141,6 +141,9 @@ function setTheme(id: ThemeMode) {
       <SettingRow v-model="s.bigNumbers" label="Números maiores" description="Aumenta os números e as anotações do tabuleiro e do teclado" />
       <SettingRow v-model="s.reduceMotion" label="Reduzir animações" description="Desliga efeitos de movimento. Também é ativado automaticamente quando o sistema pede menos movimento" />
 
+      <div class="px-5 pt-2 text-[13px] font-semibold uppercase tracking-wider text-muted">Níveis</div>
+      <SettingRow v-model="s.unlockAll" label="Liberar todos os níveis" description="Permite jogar Especialista, Mestre e Extremo sem vencer os níveis anteriores. Suas conquistas de desbloqueio continuam dependendo das vitórias" />
+
     </div>
   </div>
 </template>
