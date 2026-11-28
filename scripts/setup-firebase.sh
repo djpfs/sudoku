@@ -11,6 +11,18 @@ fi
 PROJECT_ID="${2:-${SAVED:-sudoku-$(printf '%05d%05d' "$RANDOM" "$RANDOM" | cut -c1-8)}}"
 
 echo "Configurando login com Google para $DOMAIN"
+
+retry() {
+  local n=0
+  until "$@"; do
+    n=$((n + 1))
+    if [ "$n" -ge 8 ]; then
+      return 1
+    fi
+    echo "    O Google ainda está concluindo a ativação. Nova tentativa em ${RETRY_DELAY:-20}s ($n/7)..."
+    sleep "${RETRY_DELAY:-20}"
+  done
+}
 LOCATION="${FIRESTORE_LOCATION:-southamerica-east1}"
 
 for bin in firebase gcloud curl node; do
@@ -56,17 +68,20 @@ firebase apps:sdkconfig WEB "$APP_ID" --project "$PROJECT_ID" --json \
 echo "    Configuração salva em firebase.config.json"
 
 echo "==> Firestore ($LOCATION)"
-if ! gcloud firestore databases describe --database="(default)" --project "$PROJECT_ID" >/dev/null 2>&1; then
-  gcloud firestore databases create --location="$LOCATION" --project "$PROJECT_ID"
+if gcloud firestore databases describe --database="(default)" --project "$PROJECT_ID" >/dev/null 2>&1; then
+  echo "    Banco já existe"
+else
+  retry gcloud firestore databases create --location="$LOCATION" --project "$PROJECT_ID" \
+    || retry firebase firestore:databases:create "(default)" --location "$LOCATION" --project "$PROJECT_ID"
 fi
-(cd "$ROOT" && firebase deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive)
+(cd "$ROOT" && retry firebase deploy --only firestore:rules --project "$PROJECT_ID" --non-interactive)
 
 echo "==> Authentication"
 TOKEN="$(gcloud auth print-access-token)"
 API="https://identitytoolkit.googleapis.com/v2/projects/$PROJECT_ID"
 curl -sf -X POST -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT_ID" -H "Content-Type: application/json" \
   "https://identitytoolkit.googleapis.com/v2/projects/$PROJECT_ID/identityPlatform:initializeAuth" -d '{}' >/dev/null || true
-curl -sf -X PATCH -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT_ID" -H "Content-Type: application/json" \
+retry curl -sf -X PATCH -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT_ID" -H "Content-Type: application/json" \
   "$API/config?updateMask=authorizedDomains" \
   -d "{\"authorizedDomains\":[\"localhost\",\"$PROJECT_ID.firebaseapp.com\",\"$PROJECT_ID.web.app\",\"$DOMAIN\"]}" >/dev/null
 echo "    Domínios autorizados: localhost, $DOMAIN"
