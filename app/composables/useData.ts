@@ -1,4 +1,4 @@
-const KEYS = ['sudoku:settings', 'sudoku:history', 'sudoku:game', 'sudoku:requests']
+const KEYS = ['sudoku:settings', 'sudoku:history', 'sudoku:game', 'sudoku:requests', 'sudoku:lessons']
 
 export function useData() {
   function exportData() {
