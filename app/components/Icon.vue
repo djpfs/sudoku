@@ -52,6 +52,9 @@ const paths: Record<string, string> = {
   dots: '<circle cx="12" cy="5" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/>',
   wifiOff: '<path d="M2 8.5a15 15 0 0 1 5-3M22 8.5A15 15 0 0 0 11 4.6M5 12a10 10 0 0 1 4.5-2.6M19 12a10 10 0 0 0-3-2M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/><path d="m3 3 18 18"/>',
   phone: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/>',
+  leaf: '<path d="M5 19c0-8 5-14 15-15-1 10-7 15-15 15Z"/><path d="M5 19 13 11"/>',
+  autoNotes: '<rect x="3" y="3" width="13" height="13" rx="2.5"/><path d="M7.5 7.5h.01M11.5 7.5h.01M7.5 11.5h.01M11.5 11.5h.01" stroke-width="2.6"/><path d="m14.5 21 1-3.5 4.8-4.8a1.6 1.6 0 0 1 2.3 2.3l-4.8 4.8Z"/>',
+  medalWeek: '<rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17"/><path d="M7 14h10M7 17h6"/>',
   grid: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
 }
 

@@ -8,7 +8,7 @@ const model = defineModel<boolean>({ required: true })
     role="switch"
     :aria-checked="model"
     class="relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200"
-    :style="{ background: model ? 'var(--primary)' : 'var(--surface-2)' }"
+    :style="{ background: model ? 'var(--primary)' : 'var(--toggle-off)' }"
     @click="model = !model"
   >
     <span

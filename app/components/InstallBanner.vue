@@ -13,7 +13,7 @@ const host = typeof location !== 'undefined' ? location.host : ''
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[15px] font-extrabold leading-tight">{{ isMobile ? 'Instale o app' : 'Jogue no celular' }}</span>
-        <span class="block text-[12.5px] leading-snug opacity-90">
+        <span class="block text-[12.5px] leading-snug ">
           {{ isMobile ? 'A experiência é melhor: tela cheia, abre mais rápido e funciona offline.' : `A experiência é melhor no iPhone ou Android. Abra ${host} no celular e instale.` }}
         </span>
       </span>
@@ -27,7 +27,7 @@ const host = typeof location !== 'undefined' ? location.host : ''
 
 <style scoped>
 .banner {
-  background: linear-gradient(120deg, #2f86f0 0%, #6b4dfa 100%);
+  background: linear-gradient(120deg, #1d66d4 0%, #5634d6 100%);
   box-shadow: 0 12px 28px rgba(60, 80, 240, 0.28);
 }
 </style>

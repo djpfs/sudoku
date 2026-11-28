@@ -3,7 +3,8 @@ import { LEVELS, levelInfo, type Level } from '~/utils/sudoku'
 
 const open = defineModel<boolean>({ required: true })
 const props = defineProps<{ showRestart?: boolean }>()
-const emit = defineEmits<{ pick: [level: Level]; restart: [] }>()
+const emit = defineEmits<{ pick: [level: Level, zen: boolean]; restart: [] }>()
+const zen = ref(false)
 const history = useHistory()
 
 const rows = computed(() =>
@@ -18,13 +19,21 @@ const rows = computed(() =>
 function pick(l: { id: Level; unlocked: boolean }) {
   if (!l.unlocked) return
   open.value = false
-  emit('pick', l.id)
+  emit('pick', l.id, zen.value)
 }
 </script>
 
 <template>
   <Sheet v-model="open">
     <div class="px-5 pb-1 pt-4 text-center text-[13px] font-semibold uppercase tracking-wider text-muted">Escolha a dificuldade</div>
+    <label class="mx-4 mb-1 mt-2 flex cursor-pointer items-center gap-3 rounded-2xl bg-surface2 px-4 py-3">
+      <Icon name="leaf" :size="22" class="text-primary" />
+      <span class="flex-1">
+        <span class="block text-[15px] font-bold">Modo zen</span>
+        <span class="block text-[12.5px] leading-snug text-muted">Sem cronômetro, sem pontuação e sem limite de erros</span>
+      </span>
+      <Toggle v-model="zen" />
+    </label>
     <div>
       <button
         v-for="l in rows"
@@ -36,6 +45,7 @@ function pick(l: { id: Level; unlocked: boolean }) {
       >
         <Icon v-if="!l.unlocked" name="lock" :size="24" class="absolute left-5 top-1/2 -translate-y-1/2 text-muted" />
         <span class="text-[20px] font-medium" :class="l.unlocked ? 'text-primary' : 'text-muted'">{{ l.name }}</span>
+        <span v-if="l.unlocked" class="text-[12px] text-muted">{{ l.description }}</span>
         <template v-if="!l.unlocked">
           <span class="mt-0.5 text-[12.5px] text-muted">Vença {{ l.need }} {{ l.need === 1 ? 'jogo' : 'jogos' }} no nível {{ l.fromName }} para desbloquear</span>
           <span class="mt-2 h-1 w-40 overflow-hidden rounded-full bg-surface2"><span class="block h-full rounded-full bg-primary" :style="{ width: l.progress * 100 + '%' }" /></span>

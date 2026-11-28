@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { BOX, COL, PEERS, ROW } from '~/utils/sudoku'
+import { BOX, candidatesOf, COL, PEERS, ROW } from '~/utils/sudoku'
 
-const { game, ui, fx, solution, given, select } = useGame()
+const { game, ui, fx, solution, given, select, describe } = useGame()
 const settings = useSettings()
 
 const boxes = Array.from({ length: 9 }, (_, b) =>
@@ -10,8 +10,20 @@ const boxes = Array.from({ length: 9 }, (_, b) =>
 
 const selValue = computed(() => {
   if (ui.lockedDigit !== null) return ui.lockedDigit
-  if (ui.selected === null || !game.value) return 0
-  return game.value.values[ui.selected] ?? 0
+  const cellValue = ui.selected !== null && game.value ? game.value.values[ui.selected] ?? 0 : 0
+  if (cellValue) return cellValue
+  return ui.focusDigit ?? 0
+})
+
+const possible = computed(() => {
+  const set = new Set<number>()
+  const g = game.value
+  const d = ui.lockedDigit ?? ui.focusDigit
+  if (!g || !d || !settings.value.highlightPossible) return set
+  if (ui.selected !== null && g.values[ui.selected] && ui.lockedDigit === null) return set
+  const bit = 1 << d
+  for (let i = 0; i < 81; i++) if (!g.values[i] && candidatesOf(g.values, i) & bit) set.add(i)
+  return set
 })
 
 const conflicts = computed(() => {
@@ -51,6 +63,7 @@ function cellClass(i: number) {
   else if (ui.hint && hintFocus.value.has(i)) cls.push('is-hint')
   else if (settings.value.autoCheck && wrong) cls.push('is-wrong-bg')
   else if (settings.value.highlightIdentical && selValue.value && v === selValue.value) cls.push('is-same')
+  else if (possible.value.has(i)) cls.push('is-possible')
   else if (settings.value.highlightAreas && s !== null && ui.lockedDigit === null && (ROW(i) === ROW(s) || COL(i) === COL(s) || BOX(i) === BOX(s))) cls.push('is-area')
   if (given.value[i]) cls.push('is-given')
   else if (v) cls.push('is-user')
@@ -77,9 +90,9 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
 </script>
 
 <template>
-  <div v-if="game" class="board-wrap" :class="{ shake: shaking }">
-    <div class="board" role="grid" aria-label="Tabuleiro de sudoku">
-      <div v-for="(cells, b) in boxes" :key="b" class="box">
+  <div v-if="game" class="board-wrap" :class="{ shake: shaking, big: settings.bigNumbers }">
+    <div class="board" role="group" aria-label="Tabuleiro de sudoku">
+      <div v-for="(cells, b) in boxes" :key="b" class="box" role="group" :aria-label="`Bloco ${b + 1}`">
         <button
           v-for="i in cells"
           :key="i"
@@ -87,7 +100,8 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
           class="cell"
           :class="cellClass(i)"
           :style="waveDelay.has(i) ? { animationDelay: waveDelay.get(i) + 'ms' } : undefined"
-          :aria-label="`Linha ${ROW(i) + 1}, coluna ${COL(i) + 1}${game.values[i] ? ', ' + game.values[i] : ''}`"
+          :aria-current="ui.selected === i ? 'true' : undefined"
+          :aria-label="describe(i) + (possible.has(i) ? `, ${ui.lockedDigit ?? ui.focusDigit} pode entrar aqui` : '')"
           @pointerdown.prevent="select(i)"
         >
           <span v-if="game.values[i]" class="num">{{ game.values[i] }}</span>
@@ -175,6 +189,18 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
 .is-sel {
   background: var(--cell-sel);
 }
+.is-possible {
+  background: var(--cell-possible);
+}
+.is-possible::after {
+  content: '';
+  position: absolute;
+  width: 18%;
+  height: 18%;
+  border-radius: 999px;
+  background: var(--primary-strong);
+  opacity: 0.55;
+}
 .is-hint {
   background: var(--cell-hint);
 }
@@ -183,6 +209,14 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
 }
 :global([data-theme='dark']) .is-sel .num {
   color: #fff;
+}
+.big .num {
+  font-size: 8.4cqw;
+  font-weight: 500;
+}
+.big .notes {
+  font-size: 3cqw;
+  font-weight: 700;
 }
 .notes {
   display: grid;
@@ -203,7 +237,7 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
   border-radius: 3px;
 }
 .notes > .hit:not(:empty) {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: #fff;
 }
 .is-wave {
@@ -214,7 +248,7 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
     background: var(--cell);
   }
   40% {
-    background: var(--primary);
+    background: var(--primary-strong);
   }
   100% {
   }
@@ -269,7 +303,7 @@ const floatPos = (cell: number) => ({ left: `${(COL(cell) + 0.5) * (100 / 9)}%`,
   }
 }
 .toast {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: #fff;
   padding: 10px 20px;
   border-radius: 999px;

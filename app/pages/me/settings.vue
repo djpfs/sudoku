@@ -36,7 +36,7 @@ function setTheme(id: ThemeMode) {
             <span class="block text-[13px] leading-snug text-muted">{{ installed ? 'Você está usando o app instalado.' : platform === 'desktop' ? 'Veja como instalar no iPhone e no Android' : 'Tela cheia, abre mais rápido e funciona offline' }}</span>
           </span>
           <Icon v-if="installed" name="check" :size="22" :stroke="2.6" class="text-primary" />
-          <span v-else class="rounded-full px-4 py-2 text-sm font-bold text-white" style="background: var(--primary)">Instalar</span>
+          <span v-else class="rounded-full px-4 py-2 text-sm font-bold text-white" style="background: var(--primary-strong)">Instalar</span>
         </button>
         <p class="px-5 pt-2 text-[13px] text-muted">Disponível para iPhone, iPad e Android. A experiência é melhor no app instalado.</p>
       </div>
@@ -48,7 +48,7 @@ function setTheme(id: ThemeMode) {
             v-for="t in themes"
             :key="t.id"
             class="press flex flex-col items-center gap-1.5 rounded-[15px] py-3 text-[13px] font-semibold"
-            :style="s.theme === t.id ? { background: 'var(--primary)', color: '#fff' } : { color: 'var(--muted)' }"
+            :style="s.theme === t.id ? { background: 'var(--primary-strong)', color: '#fff' } : { color: 'var(--muted)' }"
             @click="setTheme(t.id)"
           >
             <Icon :name="t.icon" :size="22" />
@@ -82,12 +82,20 @@ function setTheme(id: ThemeMode) {
       <SettingRow v-model="s.autoCheck" label="Verificação automática de erros" description="Marcar números que não correspondem à solução final do sudoku" />
       <SettingRow v-model="s.highlightDuplicates" label="Destacar duplicados" description="Destacar números repetidos em cada linha, coluna e bloco" />
       <SettingRow v-model="s.highlightAreas" label="Destacar áreas" description="Destacar um bloco, coluna e linha para a célula selecionada" />
+      <SettingRow v-model="s.highlightPossible" label="Destacar número escolhido" description="Ao tocar em um número do teclado, iluminar onde ele já está e marcar as células onde ele ainda pode entrar" />
       <SettingRow v-model="s.highlightIdentical" label="Destacar números idênticos" description="Ao selecionar uma célula com um número, o mesmo número é destacado em toda a tabela" />
       <SettingRow v-model="s.hideUsed" label="Ocultar números usados" description="Ocultar números que já foram colocados em 9 células diferentes" />
       <SettingRow v-model="s.showRemaining" label="Mostrar números restantes" description="Exibir abaixo de cada número do teclado quantas vezes ele ainda falta no tabuleiro" />
       <SettingRow v-model="s.autoRemoveNotes" label="Remover anotações automaticamente" description="Remover um número de todas as anotações quando ele for adicionado a uma célula" />
       <SettingRow v-model="s.highlightCombos" label="Destacar combos" description="Exibir efeitos animados quando você completa um grupo de células" />
       <SettingRow v-model="s.bestMove" label="Melhor jogada" description="Exibir uma mensagem após uma ótima jogada" />
+
+      <div class="px-5 pt-2 text-[13px] font-semibold uppercase tracking-wider text-muted">Acessibilidade</div>
+      <SettingRow v-model="s.bigNumbers" label="Números maiores" description="Aumenta os números e as anotações do tabuleiro e do teclado" />
+      <SettingRow v-model="s.reduceMotion" label="Reduzir animações" description="Desliga efeitos de movimento. Também é ativado automaticamente quando o sistema pede menos movimento" />
+
+      <div class="px-5 pt-2 text-[13px] font-semibold uppercase tracking-wider text-muted">Dados</div>
+      <SettingRow v-model="s.backupReminder" label="Lembrete de backup" description="Avisar de tempos em tempos para exportar um backup do seu progresso" />
     </div>
   </div>
 </template>

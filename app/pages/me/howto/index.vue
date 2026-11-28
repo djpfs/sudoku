@@ -8,6 +8,8 @@ const tab = ref<'app' | 'tech'>('tech')
 const controls = [
   { icon: 'grid', title: 'Selecionar e preencher', text: 'Toque em uma célula vazia e depois em um número do teclado. O número pequeno abaixo de cada dígito mostra quantos ainda faltam no tabuleiro.' },
   { icon: 'pencil', title: 'Anotações', text: 'Com Anotações em ON, os números entram em miniatura como candidatos. Toque de novo no mesmo número para removê-lo da anotação.' },
+  { icon: 'autoNotes', title: 'Anotar tudo', text: 'Preenche de uma vez as anotações de todas as células vazias com os candidatos possíveis. Ideal para os níveis Mestre e Extremo. Pode ser desfeito.' },
+  { icon: 'target', title: 'Destacar número escolhido', text: 'Toque em um número do teclado sem célula vazia selecionada para iluminar onde ele já está e marcar com um ponto as células onde ele ainda pode entrar.' },
   { icon: 'eraser', title: 'Apagar', text: 'Limpa o número ou as anotações da célula selecionada. Números iniciais e números já confirmados não podem ser apagados.' },
   { icon: 'undo', title: 'Desfazer', text: 'Volta a última jogada, inclusive anotações. Pode ser usado várias vezes seguidas.' },
   { icon: 'bulb', title: 'Dica', text: 'Cada partida tem 3 dicas. Se houver um erro, a dica o aponta. Senão, mostra a próxima jogada lógica e explica a técnica antes de aplicar.' },
@@ -17,8 +19,11 @@ const controls = [
   { icon: 'medal', title: 'Pontuação', text: 'Cada acerto vale pontos conforme o nível, com 50% a mais se feito em até 10 segundos após o anterior. Completar linha, coluna, bloco ou todos os 9 de um número rende combos, e terminar rápido aumenta o bônus final.' },
   { icon: 'lock', title: 'Níveis', text: 'Fácil, Médio e Difícil já vêm liberados. Vença 5 partidas no Difícil para liberar o Especialista, 10 no Especialista para o Mestre e 14 no Mestre para o Extremo.' },
   { icon: 'calendar', title: 'Desafios diários', text: 'Um tabuleiro novo por dia, igual para todos. Complete todos os dias do mês para ganhar o troféu mensal.' },
+  { icon: 'medal', title: 'Desafio semanal', text: 'Um tabuleiro de nível Mestre por semana, liberado para todos, com bônus de conclusão em dobro. Renova toda segunda-feira.' },
+  { icon: 'flame', title: 'Dias seguidos', text: 'Vença pelo menos uma partida por dia para manter a sequência. Cada dia soma 5% de bônus na pontuação, até 50%. Com 7 dias seguidos você ganha uma dica extra por partida.' },
+  { icon: 'leaf', title: 'Modo zen', text: 'Ative ao escolher a dificuldade para jogar sem cronômetro, sem pontuação e sem limite de erros.' },
   { icon: 'palette', title: 'Aparência', text: 'O botão de paleta no jogo ajusta o brilho e alterna entre claro, sépia e escuro, ou segue o tema do sistema.' },
-  { icon: 'monitor', title: 'Atalhos de teclado', text: 'No computador: números 1 a 9 preenchem, setas movem a seleção, Backspace apaga, N liga as anotações, H pede dica e Ctrl+Z desfaz.' },
+  { icon: 'monitor', title: 'Atalhos de teclado', text: 'No computador: números 1 a 9 preenchem, setas movem a seleção, Backspace apaga, N liga as anotações, A anota tudo, H pede dica e Ctrl+Z desfaz.' },
 ]
 </script>
 
@@ -31,7 +36,7 @@ const controls = [
           v-for="t in [{ id: 'tech', l: 'Técnicas' }, { id: 'app', l: 'Controles do jogo' }] as const"
           :key="t.id"
           class="press rounded-[16px] py-2.5 text-sm font-semibold"
-          :style="tab === t.id ? { background: 'var(--primary)', color: '#fff' } : { color: 'var(--muted)' }"
+          :style="tab === t.id ? { background: 'var(--primary-strong)', color: '#fff' } : { color: 'var(--muted)' }"
           @click="tab = t.id"
         >
           {{ t.l }}
@@ -63,7 +68,7 @@ const controls = [
             <NuxtLink v-for="l in LESSONS.filter((x) => x.group === g.id)" :key="l.id" :to="`/me/howto/${l.id}`" class="lesson press flex items-center gap-4 px-4 py-3.5">
               <span
                 class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[15px] font-extrabold"
-                :style="done.includes(l.id) ? { background: 'var(--primary)', color: '#fff' } : { background: 'var(--primary-soft)', color: 'var(--primary)' }"
+                :style="done.includes(l.id) ? { background: 'var(--primary-strong)', color: '#fff' } : { background: 'var(--primary-soft)', color: 'var(--primary)' }"
               >
                 <Icon v-if="done.includes(l.id)" name="check" :size="20" :stroke="3" />
                 <template v-else>{{ LESSONS.indexOf(l) + 1 }}</template>

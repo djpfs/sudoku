@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { levelInfo } from '~/utils/sudoku'
 
-const { game, isActive, start } = useGame()
+const { game, isActive, start, startWeekly } = useGame()
 const history = useHistory()
 const firstSeen = persisted<string>('sudoku:firstSeen', () => dateKey())
 const now = new Date()
@@ -81,9 +81,19 @@ const ring = (done: number, total: number) => {
   return { dasharray: `${c}`, dashoffset: `${c * (1 - Math.min(1, done / total))}` }
 }
 
+const weekKey = isoWeek()
+const weekDone = computed(() => history.value.some((r) => r.weekly === weekKey && r.result === 'won'))
+const weekLeft = ref(timeLeft(weekEnd()))
+const weeklyActive = computed(() => isActive.value && game.value?.weekly === weekKey)
+async function playWeekly() {
+  if (weeklyActive.value) return navigateTo('/game')
+  await startWeekly()
+  navigateTo('/game')
+}
+
 async function play() {
   if (inProgress.value) return navigateTo('/game')
-  await start(selInfo.value.id, selected.value)
+  await start(selInfo.value.id, { daily: selected.value })
   navigateTo('/game')
 }
 </script>
@@ -152,6 +162,14 @@ async function play() {
     </section>
 
     <section class="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pt-6">
+      <button class="weekly press mb-5 flex items-center gap-3 rounded-[20px] p-3.5 text-left text-white" @click="playWeekly">
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] bg-white/20"><Icon name="medal" :size="24" /></span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-[15px] font-extrabold leading-tight">Desafio semanal · Mestre</span>
+          <span class="block text-[12.5px] opacity-90">{{ weekDone ? 'Concluído nesta semana' : `Pontos em dobro · termina em ${weekLeft}` }}</span>
+        </span>
+        <span class="shrink-0 rounded-full bg-white px-3.5 py-2 text-[13px] font-bold text-[#a93214]">{{ weeklyActive ? 'Continuar' : weekDone ? 'Rever' : 'Jogar' }}</span>
+      </button>
       <div class="flex items-center justify-between px-1">
         <h2 class="text-[21px] font-bold">{{ MONTHS[cursor.getMonth()] }} de {{ cursor.getFullYear() }}</h2>
         <span class="flex items-center gap-2 text-[21px] font-bold tabular-nums">
@@ -182,7 +200,7 @@ async function play() {
 
       <div class="mt-auto pt-6">
         <div v-if="selResult" class="mb-3 text-center text-sm text-muted">Concluído · {{ formatNumber(selResult.score) }} pts · {{ formatTime(selResult.time) }}</div>
-        <button class="press flex w-full flex-col items-center rounded-full py-3.5 text-white" style="background: var(--primary)" @click="play">
+        <button class="press flex w-full flex-col items-center rounded-full py-3.5 text-white" style="background: var(--primary-strong)" @click="play">
           <span class="text-[20px] font-bold leading-tight">{{ inProgress ? 'Continuar' : selResult ? 'Jogar novamente' : 'Jogar' }}</span>
           <span class="text-[13px] font-medium opacity-85">{{ formatLongDate(selected) }} · {{ selInfo.name }}</span>
         </button>
@@ -193,7 +211,7 @@ async function play() {
 
 <style scoped>
 .hero {
-  background: radial-gradient(90% 120% at 15% 40%, #4aa8ff 0%, #2a7fea 45%, #1f6fe0 100%);
+  background: radial-gradient(90% 120% at 15% 40%, #3d97f2 0%, #1f6fe0 45%, #1a5fcc 100%);
 }
 .bokeh {
   position: absolute;
@@ -289,6 +307,10 @@ async function play() {
   background: linear-gradient(135deg, #ffd257, #f5a400);
   color: #f08a00;
 }
+.weekly {
+  background: linear-gradient(120deg, #d8561f 0%, #a93214 100%);
+  box-shadow: 0 10px 24px rgba(217, 68, 31, 0.28);
+}
 .day {
   color: var(--text);
 }
@@ -299,7 +321,7 @@ async function play() {
   box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--primary);
 }
 .day.sel {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: #fff;
 }
 .day.future {

@@ -87,7 +87,7 @@ function remove(id: string) {
       <div v-if="!requests.length" class="flex flex-col items-center py-14 text-center text-muted">
         <Icon name="mail" :size="48" :stroke="1.5" />
         <p class="mt-3 font-medium">Você ainda não criou solicitações.</p>
-        <button class="press mt-5 rounded-full px-6 py-3 font-bold text-white" style="background: var(--primary)" @click="composing = true">Nova solicitação</button>
+        <button class="press mt-5 rounded-full px-6 py-3 font-bold text-white" style="background: var(--primary-strong)" @click="composing = true">Nova solicitação</button>
       </div>
 
       <div v-for="r in requests" :key="r.id" class="card p-5">
@@ -103,7 +103,7 @@ function remove(id: string) {
           </div>
         </div>
         <div class="mt-4 flex gap-2">
-          <button class="press flex-1 rounded-full py-2.5 text-sm font-bold text-white" style="background: var(--primary)" @click="share(r)">{{ r.sent ? 'Enviar novamente' : 'Enviar' }}</button>
+          <button class="press flex-1 rounded-full py-2.5 text-sm font-bold text-white" style="background: var(--primary-strong)" @click="share(r)">{{ r.sent ? 'Enviar novamente' : 'Enviar' }}</button>
           <button class="press rounded-full bg-surface2 px-4 py-2.5 text-sm font-semibold text-muted" aria-label="Excluir" @click="remove(r.id)"><Icon name="trash" :size="18" /></button>
         </div>
       </div>
@@ -118,7 +118,7 @@ function remove(id: string) {
             :key="c"
             type="button"
             class="press rounded-full px-3.5 py-2 text-sm font-semibold"
-            :style="form.category === c ? { background: 'var(--primary)', color: '#fff' } : { background: 'var(--surface-2)', color: 'var(--muted)' }"
+            :style="form.category === c ? { background: 'var(--primary-strong)', color: '#fff' } : { background: 'var(--surface-2)', color: 'var(--muted)' }"
             @click="form.category = c"
           >
             {{ c }}
@@ -126,7 +126,7 @@ function remove(id: string) {
         </div>
         <input v-model="form.subject" class="field" placeholder="Assunto" maxlength="80" />
         <textarea v-model="form.message" class="field min-h-[130px] resize-none" placeholder="Conte o que aconteceu ou o que você gostaria de ver no jogo" maxlength="2000" />
-        <button type="submit" class="press mt-1 w-full rounded-full py-4 font-bold text-white disabled:opacity-40" style="background: var(--primary)" :disabled="!valid">Salvar</button>
+        <button type="submit" class="press mt-1 w-full rounded-full py-4 font-bold text-white disabled:opacity-40" style="background: var(--primary-strong)" :disabled="!valid">Salvar</button>
       </form>
     </Sheet>
 

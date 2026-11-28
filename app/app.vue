@@ -15,8 +15,14 @@ watchEffect(() => {
 })
 
 watchEffect(() => {
-  if (typeof document !== 'undefined') document.documentElement.classList.toggle('locked', route.path === '/game')
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('scroll-locked', route.path === '/game')
 })
+
+watchEffect(() => {
+  if (typeof document !== 'undefined') document.documentElement.classList.toggle('reduce-motion', settings.value.reduceMotion)
+})
+
+const live = useLiveRegion()
 
 useGame()
 persisted<string>('sudoku:firstSeen', () => dateKey())
@@ -35,6 +41,7 @@ watch(
   <Loader />
   <UpdatePrompt />
   <InstallSheet />
+  <div class="sr-only" aria-live="polite" aria-atomic="true" role="status">{{ live.text }}</div>
   <div
     v-if="settings.brightness < 0.99"
     class="pointer-events-none fixed inset-0 z-[100] bg-black"

@@ -49,13 +49,15 @@ function cancel() {
       :key="d"
       type="button"
       class="pad press relative flex flex-col items-center justify-center rounded-2xl py-1.5"
-      :class="{ locked: ui.lockedDigit === d, gone: settings.hideUsed && counts[d] >= 9 }"
+      :class="{ 'is-locked': ui.lockedDigit === d, focus: ui.lockedDigit === null && ui.focusDigit === d, gone: settings.hideUsed && counts[d] >= 9, big: settings.bigNumbers }"
       :disabled="settings.hideUsed && counts[d] >= 9"
-      :aria-label="`Número ${d}`"
+      :aria-label="`Número ${d}, faltam ${9 - counts[d]}`"
+      :aria-pressed="ui.lockedDigit === d || ui.focusDigit === d"
       @pointerdown="down(d)"
       @pointerup="up(d)"
       @pointerleave="cancel"
       @contextmenu.prevent
+      @click="(e: MouseEvent) => e.detail === 0 && input(d)"
     >
       <span class="digit">{{ d }}</span>
       <span v-if="settings.showRemaining" class="left">{{ 9 - counts[d] }}</span>
@@ -85,11 +87,17 @@ function cancel() {
   color: var(--muted);
   min-height: 14px;
 }
-.locked {
-  background: var(--primary);
+.focus {
+  background: var(--primary-soft);
+}
+.big .left {
+  font-size: 13px;
+}
+.is-locked {
+  background: var(--primary-strong);
   color: #fff;
 }
-.locked .left {
+.is-locked .left {
   color: rgba(255, 255, 255, 0.8);
 }
 .gone {

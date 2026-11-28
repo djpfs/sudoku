@@ -11,6 +11,7 @@ interface Award {
 }
 
 const wins = (h: MatchRecord[]) => h.filter((r) => r.result === 'won')
+const weeklies = (h: MatchRecord[]) => new Set(wins(h).filter((r) => r.weekly).map((r) => r.weekly)).size
 const dailies = (h: MatchRecord[]) => new Set(wins(h).filter((r) => r.daily).map((r) => r.daily)).size
 
 const AWARDS: Award[] = [
@@ -18,12 +19,12 @@ const AWARDS: Award[] = [
   { icon: 'medal', title: 'Dedicação', text: 'Vença 10 partidas', progress: (h) => [wins(h).length, 10] },
   { icon: 'medal', title: 'Veterano', text: 'Vença 50 partidas', progress: (h) => [wins(h).length, 50] },
   { icon: 'medal', title: 'Lenda do sudoku', text: 'Vença 100 partidas', progress: (h) => [wins(h).length, 100] },
-  { icon: 'star', title: 'Perfeição', text: 'Vença sem erros e sem dicas', progress: (h) => [wins(h).filter((r) => !r.mistakes && !r.hints).length, 1] },
-  { icon: 'star', title: 'Mestre da precisão', text: 'Vença 10 partidas perfeitas', progress: (h) => [wins(h).filter((r) => !r.mistakes && !r.hints).length, 10] },
-  { icon: 'bolt', title: 'Relâmpago', text: 'Vença no Fácil em menos de 3 minutos', progress: (h) => [wins(h).some((r) => r.level === 'easy' && r.time < 180) ? 1 : 0, 1] },
-  { icon: 'bolt', title: 'Mente afiada', text: 'Vença no Difícil em menos de 10 minutos', progress: (h) => [wins(h).some((r) => r.level === 'hard' && r.time < 600) ? 1 : 0, 1] },
-  { icon: 'flame', title: 'Embalado', text: 'Vença 5 partidas seguidas', progress: (h) => [computeStats(h).bestStreak, 5] },
-  { icon: 'flame', title: 'Imparável', text: 'Vença 15 partidas seguidas', progress: (h) => [computeStats(h).bestStreak, 15] },
+  { icon: 'star', title: 'Perfeição', text: 'Vença sem erros e sem dicas', progress: (h) => [wins(h).filter((r) => !r.zen && !r.mistakes && !r.hints).length, 1] },
+  { icon: 'star', title: 'Mestre da precisão', text: 'Vença 10 partidas perfeitas', progress: (h) => [wins(h).filter((r) => !r.zen && !r.mistakes && !r.hints).length, 10] },
+  { icon: 'bolt', title: 'Relâmpago', text: 'Vença no Fácil em menos de 3 minutos', progress: (h) => [wins(h).some((r) => !r.zen && r.level === 'easy' && r.time < 180) ? 1 : 0, 1] },
+  { icon: 'bolt', title: 'Mente afiada', text: 'Vença no Difícil em menos de 10 minutos', progress: (h) => [wins(h).some((r) => !r.zen && r.level === 'hard' && r.time < 600) ? 1 : 0, 1] },
+  { icon: 'sparkles', title: 'Embalado', text: 'Vença 5 partidas seguidas', progress: (h) => [computeStats(h).bestStreak, 5] },
+  { icon: 'sparkles', title: 'Imparável', text: 'Vença 15 partidas seguidas', progress: (h) => [computeStats(h).bestStreak, 15] },
   { icon: 'lock', title: 'Especialista', text: 'Desbloqueie o nível Especialista', progress: (h) => [isUnlocked(h, 'expert') ? 1 : 0, 1] },
   { icon: 'lock', title: 'Mestre', text: 'Desbloqueie o nível Mestre', progress: (h) => [isUnlocked(h, 'master') ? 1 : 0, 1] },
   { icon: 'lock', title: 'No extremo', text: 'Desbloqueie o nível Extremo', progress: (h) => [isUnlocked(h, 'extreme') ? 1 : 0, 1] },
@@ -32,6 +33,13 @@ const AWARDS: Award[] = [
   { icon: 'calendar', title: 'Desafiante', text: 'Conclua um desafio diário', progress: (h) => [dailies(h), 1] },
   { icon: 'calendar', title: 'Semana completa', text: 'Conclua 7 desafios diários', progress: (h) => [dailies(h), 7] },
   { icon: 'calendar', title: 'Colecionador', text: 'Conclua 30 desafios diários', progress: (h) => [dailies(h), 30] },
+  { icon: 'flame', title: 'Hábito', text: 'Jogue e vença 3 dias seguidos', progress: (h) => [playStreak(h).best, 3] },
+  { icon: 'flame', title: 'Semana em chamas', text: '7 dias seguidos com vitória (ganha uma dica extra por partida)', progress: (h) => [playStreak(h).best, 7] },
+  { icon: 'flame', title: 'Quinzena', text: '14 dias seguidos com vitória', progress: (h) => [playStreak(h).best, 14] },
+  { icon: 'flame', title: 'Mês dedicado', text: '30 dias seguidos com vitória', progress: (h) => [playStreak(h).best, 30] },
+  { icon: 'medal', title: 'Desafiante semanal', text: 'Conclua um desafio semanal', progress: (h) => [weeklies(h), 1] },
+  { icon: 'medal', title: 'Mês de desafios', text: 'Conclua 4 desafios semanais', progress: (h) => [weeklies(h), 4] },
+  { icon: 'leaf', title: 'Sem pressa', text: 'Vença uma partida no modo zen', progress: (h) => [wins(h).filter((r) => r.zen).length, 1] },
 ]
 
 const items = computed(() =>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LEVELS, levelInfo, type Level } from '~/utils/sudoku'
 
-const { game, isActive, start, restart } = useGame()
+const { game, isActive, start, startWeekly, restart } = useGame()
 const history = useHistory()
 const bestScore = useBestScore()
 const sheet = ref(false)
@@ -23,15 +23,36 @@ const monthDone = computed(() => {
 })
 const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()
 
-async function play(level: Level, daily?: string) {
-  await start(level, daily)
+const { installed } = useInstall()
+const installDismissed = persisted<number>('sudoku:installBanner', () => 0)
+const installBannerVisible = computed(() => !installed.value && Date.now() - installDismissed.value > 7 * 24 * 3600 * 1000)
+
+const weekKey = isoWeek()
+const weekDone = computed(() => history.value.some((r) => r.weekly === weekKey && r.result === 'won'))
+const weekLeft = ref(timeLeft(weekEnd()))
+const streak = computed(() => playStreak(history.value))
+const bonusPct = computed(() => Math.round(streakBonus(streak.value.current) * 100))
+const milestone = computed(() => nextMilestone(streak.value.current))
+let clock: ReturnType<typeof setInterval> | null = null
+onMounted(() => (clock = setInterval(() => (weekLeft.value = timeLeft(weekEnd())), 60000)))
+onBeforeUnmount(() => clock && clearInterval(clock))
+
+async function play(level: Level, zen = false) {
+  await start(level, { zen })
   navigateTo('/game')
 }
 
-function playDaily() {
+async function playDaily() {
   const existing = game.value
   if (existing?.daily === today && isActive.value) return navigateTo('/game')
-  play(todayLevel.id, today)
+  await start(todayLevel.id, { daily: today })
+  navigateTo('/game')
+}
+
+async function playWeekly() {
+  if (game.value?.weekly === weekKey && isActive.value) return navigateTo('/game')
+  await startWeekly()
+  navigateTo('/game')
 }
 
 function doRestart() {
@@ -45,7 +66,7 @@ function doRestart() {
     <h1 class="mt-[max(16px,3dvh)] text-center text-[34px] font-extrabold tracking-tight">Sudoku<span class="text-primary">.</span>app</h1>
 
     <div class="no-scrollbar mt-[max(14px,3dvh)] flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-7 -mb-5 lg:justify-center">
-      <div class="promo press snap-start" style="background: linear-gradient(160deg, #22c1f1 0%, #1287e6 100%)" @click="playDaily">
+      <div class="promo press snap-start" style="background: linear-gradient(160deg, #0f8fd6 0%, #0b63c4 100%)" @click="playDaily">
         <span class="chip">{{ formatLongDate(today) }}</span>
         <div class="art">
           <svg viewBox="0 0 80 80" class="h-16 w-16">
@@ -58,10 +79,25 @@ function doRestart() {
         </div>
         <span class="kicker">Desafio diário</span>
         <span class="title">{{ todayDone ? 'Concluído hoje!' : todayLevel.name }}</span>
-        <button class="cta bg-white text-[#1287e6]">{{ todayDone ? 'Ver' : 'Jogar' }}</button>
+        <button class="cta bg-white text-[#0b63c4]">{{ todayDone ? 'Ver' : 'Jogar' }}</button>
       </div>
 
-      <div class="promo press snap-start" style="background: linear-gradient(160deg, #e3337a 0%, #9c0d52 100%)" @click="nextUnlock ? play(nextUnlock.from.id) : (sheet = true)">
+      <div class="promo press snap-start" style="background: linear-gradient(160deg, #d8561f 0%, #a93214 100%)" @click="playWeekly">
+        <span class="chip"><Icon name="clock" :size="13" :stroke="2.6" />{{ weekLeft }}</span>
+        <div class="art">
+          <svg viewBox="0 0 80 80" class="h-16 w-16">
+            <circle cx="40" cy="44" r="26" fill="#ffd257" />
+            <circle cx="40" cy="44" r="19" fill="#f5a400" />
+            <path d="m40 31 4 8.2 9 1.3-6.5 6.3 1.5 9-8-4.2-8 4.2 1.5-9-6.5-6.3 9-1.3Z" fill="#fff6d6" />
+            <path d="M26 8h10l6 14H32ZM54 8H44l-6 14h10Z" fill="#fff" opacity="0.9" />
+          </svg>
+        </div>
+        <span class="kicker">Desafio semanal</span>
+        <span class="title">{{ weekDone ? 'Concluído!' : 'Mestre · x2' }}</span>
+        <button class="cta bg-white text-[#a93214]">{{ weekDone ? 'Jogar de novo' : 'Jogar' }}</button>
+      </div>
+
+      <div class="promo press snap-start" style="background: linear-gradient(160deg, #c8215f 0%, #8a0a48 100%)" @click="nextUnlock ? play(nextUnlock.from.id) : (sheet = true)">
         <span class="chip"><Icon name="lock" :size="13" :stroke="2.6" />{{ nextUnlock ? `${nextUnlock.wins}/${nextUnlock.need}` : 'Tudo liberado' }}</span>
         <div class="art">
           <svg viewBox="0 0 80 80" class="h-16 w-16">
@@ -76,7 +112,7 @@ function doRestart() {
         <button class="cta bg-white/20 text-white">Jogar</button>
       </div>
 
-      <div class="promo press snap-start" style="background: linear-gradient(160deg, #8b5cf6 0%, #4c1d95 100%)" @click="navigateTo('/daily')">
+      <div class="promo press snap-start" style="background: linear-gradient(160deg, #6d43d9 0%, #46198a 100%)" @click="navigateTo('/daily')">
         <span class="chip">{{ monthDone }}/{{ daysInMonth }}</span>
         <div class="art">
           <svg viewBox="0 0 80 80" class="h-16 w-16">
@@ -92,7 +128,23 @@ function doRestart() {
       </div>
     </div>
 
-    <InstallBanner />
+    <div class="mx-5 mt-5 flex items-center gap-3 rounded-[20px] bg-surface p-3.5" role="status" :aria-label="`Sequência de ${streak.current} dias jogando`">
+      <span class="flame flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px]" :class="{ lit: streak.current > 0 }">
+        <Icon name="flame" :size="24" />
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[15px] font-extrabold leading-tight">{{ streak.current }} {{ streak.current === 1 ? 'dia seguido' : 'dias seguidos' }}</span>
+        <span class="block text-[12.5px] leading-snug text-muted">
+          <template v-if="!streak.playedToday">{{ streak.current ? 'Vença uma partida hoje para manter a sequência' : 'Vença uma partida para começar uma sequência' }}</template>
+          <template v-else-if="milestone">Faltam {{ milestone - streak.current }} {{ milestone - streak.current === 1 ? 'dia' : 'dias' }} para o prêmio de {{ milestone }} dias</template>
+          <template v-else>Sequência lendária!</template>
+        </span>
+      </span>
+      <span v-if="bonusPct" class="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold" style="background: var(--primary-soft); color: var(--primary)">+{{ bonusPct }}% pts</span>
+    </div>
+
+    <InstallBanner v-if="installBannerVisible" />
+    <BackupReminder v-else />
 
     <div class="mt-auto flex flex-col items-center pt-6">
       <span class="text-[17px] text-muted">Maior pontuação geral</span>
@@ -103,20 +155,20 @@ function doRestart() {
     </div>
 
     <div class="mx-auto mt-auto flex w-full max-w-xl flex-col gap-3 px-6 pb-4 pt-6">
-      <button v-if="isActive && game" class="press flex w-full flex-col items-center rounded-full py-3.5 text-white" style="background: var(--primary)" @click="navigateTo('/game')">
+      <button v-if="isActive && game" class="press flex w-full flex-col items-center rounded-full py-3.5 text-white" style="background: var(--primary-strong)" @click="navigateTo('/game')">
         <span class="text-[19px] font-bold">Continuar o jogo</span>
-        <span class="flex items-center gap-1.5 text-[14px] font-medium opacity-85"><Icon name="clock" :size="15" />{{ formatTime(game.elapsed) }} - {{ levelInfo(game.level).name }}</span>
+        <span class="flex items-center gap-1.5 text-[14px] font-medium opacity-90"><Icon :name="game.zen ? 'leaf' : 'clock'" :size="15" />{{ game.zen ? 'Zen' : formatTime(game.elapsed) }} - {{ game.weekly ? 'Semanal' : levelInfo(game.level).name }}</span>
       </button>
       <button
         class="press w-full rounded-full py-[18px] text-[19px] font-bold"
-        :style="isActive ? { background: 'var(--surface)', color: 'var(--primary)' } : { background: 'var(--primary)', color: '#fff' }"
+        :style="isActive ? { background: 'var(--surface)', color: 'var(--primary)' } : { background: 'var(--primary-strong)', color: '#fff' }"
         @click="sheet = true"
       >
         Novo jogo
       </button>
     </div>
 
-    <LevelSheet v-model="sheet" :show-restart="isActive" @pick="play" @restart="doRestart" />
+    <LevelSheet v-model="sheet" :show-restart="isActive" @pick="(l, z) => play(l, z)" @restart="doRestart" />
   </div>
 </template>
 
@@ -144,6 +196,14 @@ function doRestart() {
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.22), transparent);
   pointer-events: none;
 }
+.flame {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.flame.lit {
+  background: linear-gradient(135deg, #ffb347, #ff6a3d);
+  color: #fff;
+}
 .chip {
   position: absolute;
   top: 10px;
@@ -165,7 +225,6 @@ function doRestart() {
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.85;
 }
 .title {
   font-size: 19px;
