@@ -1,0 +1,185 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+:root[data-theme='light'] {
+  --bg: #f2f4f8;
+  --surface: #ffffff;
+  --surface-2: #e9edf3;
+  --text: #1c2433;
+  --muted: #6b7485;
+  --primary: #2f7bf0;
+  --primary-soft: #e3eefd;
+  --on-primary: #ffffff;
+  --line: #dde2ea;
+  --danger: #e5484d;
+  --tab: rgba(255, 255, 255, 0.86);
+  --board-line: #c3ccd9;
+  --board-strong: #34405a;
+  --cell: #ffffff;
+  --cell-area: #e4ebf4;
+  --cell-same: #c6dbf3;
+  --cell-sel: #a9cdf7;
+  --cell-hint: #fff1c2;
+  --given: #273349;
+  --user: #2f68c9;
+  --error: #e5484d;
+  --error-bg: #fde2e3;
+  --note: #6b7485;
+  --shadow: 0 10px 30px rgba(24, 39, 75, 0.08);
+  color-scheme: light;
+}
+
+:root[data-theme='sepia'] {
+  --bg: #efe6d2;
+  --surface: #faf4e6;
+  --surface-2: #e8dcc2;
+  --text: #3d3324;
+  --muted: #85775f;
+  --primary: #3b72c4;
+  --primary-soft: #e4e6e4;
+  --on-primary: #ffffff;
+  --line: #ddd0b5;
+  --danger: #cf4b40;
+  --tab: rgba(250, 244, 230, 0.88);
+  --board-line: #d2c3a3;
+  --board-strong: #5b4a30;
+  --cell: #fbf6ea;
+  --cell-area: #efe1c1;
+  --cell-same: #e2cc98;
+  --cell-sel: #d6b979;
+  --cell-hint: #f9e3a3;
+  --given: #3d3324;
+  --user: #3b66ad;
+  --error: #cf4b40;
+  --error-bg: #f5d4c8;
+  --note: #85775f;
+  --shadow: 0 10px 30px rgba(90, 70, 30, 0.1);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #111216;
+  --surface: #1e1f25;
+  --surface-2: #2a2c34;
+  --text: #e7e9ee;
+  --muted: #8c909b;
+  --primary: #2f86f0;
+  --primary-soft: #1b2a40;
+  --on-primary: #ffffff;
+  --line: #2c2e36;
+  --danger: #ff5a5f;
+  --tab: rgba(30, 31, 37, 0.88);
+  --board-line: #2d3039;
+  --board-strong: #050507;
+  --cell: #22232a;
+  --cell-area: #2b2e38;
+  --cell-same: #1f3b63;
+  --cell-sel: #0b4fa9;
+  --cell-hint: #4a3d12;
+  --given: #c9cdd6;
+  --user: #78a6e6;
+  --error: #ff6b6f;
+  --error-bg: #4a2025;
+  --note: #9aa0ad;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body {
+  font-family: theme('fontFamily.sans');
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 20px;
+}
+
+.press {
+  transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.2s ease;
+}
+
+.press:active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.sheet-enter-active,
+.sheet-leave-active {
+  transition: transform 0.32s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.sheet-enter-from,
+.sheet-leave-to {
+  transform: translateY(110%);
+}
+
+.pop-enter-active {
+  transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s ease;
+}
+
+.pop-leave-active {
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.pop-enter-from,
+.pop-leave-to {
+  transform: scale(0.92) translateY(-6px);
+  opacity: 0;
+}
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.page-leave-to {
+  opacity: 0;
+}

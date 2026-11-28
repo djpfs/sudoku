@@ -1,0 +1,100 @@
+<script setup lang="ts">
+const { game, ui, input, toggleLock, solution } = useGame()
+const settings = useSettings()
+
+const counts = computed(() => {
+  const c = Array(10).fill(0)
+  const g = game.value
+  if (!g) return c
+  g.values.forEach((v, i) => {
+    if (v && v === solution.value[i]) c[v]++
+  })
+  return c
+})
+
+let timer: ReturnType<typeof setTimeout> | null = null
+let longPressed = false
+
+function down(d: number) {
+  longPressed = false
+  if (!settings.value.sameNumberInput) return
+  timer = setTimeout(() => {
+    longPressed = true
+    toggleLock(d)
+  }, 420)
+}
+
+function up(d: number) {
+  if (timer) clearTimeout(timer)
+  timer = null
+  if (longPressed) return
+  if (ui.lockedDigit !== null) {
+    if (ui.lockedDigit === d) toggleLock(d)
+    else ui.lockedDigit = d
+    return
+  }
+  input(d)
+}
+
+function cancel() {
+  if (timer) clearTimeout(timer)
+  timer = null
+}
+</script>
+
+<template>
+  <div class="grid grid-cols-9">
+    <button
+      v-for="d in 9"
+      :key="d"
+      type="button"
+      class="pad press relative flex flex-col items-center justify-center rounded-2xl py-1"
+      :class="{ locked: ui.lockedDigit === d, gone: settings.hideUsed && counts[d] >= 9 }"
+      :disabled="settings.hideUsed && counts[d] >= 9"
+      :aria-label="`Número ${d}`"
+      @pointerdown="down(d)"
+      @pointerup="up(d)"
+      @pointerleave="cancel"
+      @contextmenu.prevent
+    >
+      <span class="digit">{{ d }}</span>
+      <span class="left">{{ 9 - counts[d] }}</span>
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.pad {
+  color: var(--primary);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.digit {
+  font-size: clamp(30px, 10vw, 46px);
+  line-height: 1.05;
+  font-weight: 400;
+}
+.left {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  min-height: 14px;
+}
+.locked {
+  background: var(--primary);
+  color: #fff;
+}
+.locked .left {
+  color: rgba(255, 255, 255, 0.8);
+}
+.gone {
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  .digit {
+    font-size: 40px;
+  }
+}
+</style>

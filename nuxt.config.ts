@@ -1,12 +1,70 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-    css: ['~/assets/css/main.css'],
-    postcss: {
-        plugins: {
-            tailwindcss: {},
-            autoprefixer: {}
-        }
+  compatibilityDate: '2026-01-01',
+  ssr: false,
+  devtools: { enabled: false },
+  css: ['~/assets/css/main.css'],
+  postcss: {
+    plugins: {
+      tailwindcss: {},
+      autoprefixer: {},
     },
-    modules: [
-    ]
+  },
+  modules: ['@vite-pwa/nuxt'],
+  app: {
+    head: {
+      title: 'Sudoku',
+      meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no' },
+        { name: 'description', content: 'Sudoku offline, sem anúncios, com desafios diários, estatísticas e prêmios.' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'apple-mobile-web-app-title', content: 'Sudoku' },
+      ],
+      link: [
+        { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      ],
+      script: [
+        {
+          innerHTML:
+            "try{var s=JSON.parse(localStorage.getItem('sudoku:settings')||'{}'),t=s.theme||'auto';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':(s.lightVariant||'light');document.documentElement.dataset.theme=t}catch(e){}",
+        },
+      ],
+    },
+  },
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      name: 'Sudoku',
+      short_name: 'Sudoku',
+      description: 'Sudoku offline, sem anúncios, com desafios diários, estatísticas e prêmios.',
+      lang: 'pt-BR',
+      theme_color: '#111216',
+      background_color: '#111216',
+      display: 'standalone',
+      orientation: 'portrait',
+      start_url: '/',
+      scope: '/',
+      categories: ['games', 'puzzle'],
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    },
+    workbox: {
+      navigateFallback: '/',
+      globPatterns: ['**/*.{js,css,html,png,svg,ico,json}'],
+      cleanupOutdatedCaches: true,
+      clientsClaim: true,
+      skipWaiting: true,
+    },
+    client: {
+      installPrompt: false,
+    },
+    devOptions: {
+      enabled: false,
+    },
+  },
 })

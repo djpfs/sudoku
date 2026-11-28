@@ -1,0 +1,32 @@
+import { effectScope, ref, watch, type Ref } from 'vue'
+
+const cache = new Map<string, Ref<unknown>>()
+
+export function persisted<T>(key: string, initial: () => T, merge = false): Ref<T> {
+  if (cache.has(key)) return cache.get(key) as Ref<T>
+  let value = initial()
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(key)
+      if (raw !== null) {
+        const parsed = JSON.parse(raw)
+        value = merge && parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? { ...value, ...parsed } : parsed
+      }
+    } catch {}
+  }
+  const r = ref(value) as Ref<T>
+  effectScope(true).run(() =>
+    watch(
+      r,
+      (v) => {
+        try {
+          if (v === null || v === undefined) localStorage.removeItem(key)
+          else localStorage.setItem(key, JSON.stringify(v))
+        } catch {}
+      },
+      { deep: true, flush: 'post' },
+    ),
+  )
+  cache.set(key, r)
+  return r
+}
