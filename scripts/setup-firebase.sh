@@ -17,12 +17,28 @@ for bin in firebase gcloud curl node; do
   command -v "$bin" >/dev/null || { echo "Falta instalar: $bin"; exit 1; }
 done
 
+if ! firebase --version >/dev/null 2>&1; then
+  echo
+  echo "A CLI do Firebase está instalada mas não funciona (instalação corrompida)."
+  echo "Para corrigir, rode:"
+  echo "  rm -rf ~/.cache/firebase/tools"
+  echo "  firebase --version"
+  echo "Se continuar com erro, reinstale com: npm install -g firebase-tools"
+  exit 1
+fi
+
+if ! PROJECTS_JSON="$(firebase projects:list --json 2>/dev/null)"; then
+  echo
+  echo "A CLI do Firebase não está logada. Rode: firebase login"
+  exit 1
+fi
+
 echo "==> Contas"
 echo "    firebase: $(firebase login:list 2>/dev/null | grep -Eo '[[:alnum:]._%+-]+@[[:alnum:].-]+' | head -1 || true)"
 echo "    gcloud:   $(gcloud config get-value account 2>/dev/null || true)"
 
 echo "==> Projeto: $PROJECT_ID"
-if ! firebase projects:list --json | node -e "const d=JSON.parse(require('fs').readFileSync(0));process.exit((d.result||[]).some(p=>p.projectId==='$PROJECT_ID')?0:1)"; then
+if ! printf '%s' "$PROJECTS_JSON" | node -e "const d=JSON.parse(require('fs').readFileSync(0));process.exit((d.result||[]).some(p=>p.projectId==='$PROJECT_ID')?0:1)"; then
   firebase projects:create "$PROJECT_ID" --display-name "Sudoku"
 fi
 
