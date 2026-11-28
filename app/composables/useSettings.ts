@@ -23,7 +23,6 @@ export interface Settings {
   highlightPossible: boolean
   bigNumbers: boolean
   reduceMotion: boolean
-  backupReminder: boolean
   autoRemoveNotes: boolean
   highlightCombos: boolean
   bestMove: boolean
@@ -54,7 +53,6 @@ export const defaultSettings = (): Settings => ({
   highlightPossible: true,
   bigNumbers: false,
   reduceMotion: false,
-  backupReminder: true,
   autoRemoveNotes: true,
   highlightCombos: true,
   bestMove: true,

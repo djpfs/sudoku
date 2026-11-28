@@ -23,9 +23,8 @@ const monthDone = computed(() => {
 })
 const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()
 
-const { installed } = useInstall()
-const installDismissed = persisted<number>('sudoku:installBanner', () => 0)
-const installBannerVisible = computed(() => !installed.value && Date.now() - installDismissed.value > 7 * 24 * 3600 * 1000)
+const cloud = useCloud().state
+const firstName = computed(() => cloud.user?.name?.split(' ')[0] ?? '')
 
 const weekKey = isoWeek()
 const weekDone = computed(() => history.value.some((r) => r.weekly === weekKey && r.result === 'won'))
@@ -64,6 +63,7 @@ function doRestart() {
 <template>
   <div class="mx-auto flex min-h-[100dvh] max-w-xl flex-col lg:max-w-3xl pb-[calc(env(safe-area-inset-bottom)+90px)] pt-safe">
     <h1 class="mt-[max(16px,3dvh)] text-center text-[34px] font-extrabold tracking-tight">Sudoku<span class="text-primary">.</span>app</h1>
+    <p v-if="firstName" class="-mt-0.5 text-center text-[15px] font-medium text-muted">Olá, {{ firstName }}</p>
 
     <div class="no-scrollbar mt-[max(14px,3dvh)] flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-7 -mb-5 lg:justify-center">
       <div class="promo press snap-start" style="background: linear-gradient(160deg, #0f8fd6 0%, #0b63c4 100%)" @click="playDaily">
@@ -143,8 +143,7 @@ function doRestart() {
       <span v-if="bonusPct" class="shrink-0 rounded-full px-2.5 py-1 text-[12px] font-extrabold" style="background: var(--primary-soft); color: var(--primary)">+{{ bonusPct }}% pts</span>
     </div>
 
-    <InstallBanner v-if="installBannerVisible" />
-    <BackupReminder v-else />
+    <InstallBanner />
 
     <div class="mt-auto flex flex-col items-center pt-6">
       <span class="text-[17px] text-muted">Maior pontuação geral</span>

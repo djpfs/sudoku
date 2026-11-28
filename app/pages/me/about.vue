@@ -28,7 +28,7 @@ onMounted(async () => {
       <img src="/icon-192.png" alt="" class="h-24 w-24 rounded-[24px] shadow-xl" />
       <h2 class="mt-4 text-2xl font-extrabold">Sudoku<span class="text-primary">.</span>app</h2>
       <p class="mt-1 text-muted">Versão 2.0 · {{ buildId }}</p>
-      <p class="mt-6 leading-relaxed text-muted">Um sudoku livre de anúncios, que funciona totalmente offline. Os tabuleiros são gerados no seu aparelho, sempre com solução única, e todo o seu progresso fica salvo localmente.</p>
+      <p class="mt-6 leading-relaxed text-muted">Um sudoku livre de anúncios, que funciona totalmente offline. Os tabuleiros são gerados no seu aparelho, sempre com solução única, e seu progresso fica salvo no aparelho e, se você quiser, na sua conta Google.</p>
       <div class="card mt-8 w-full overflow-hidden text-left">
         <div class="flex items-center justify-between px-5 py-4">
           <span>Conexão</span>

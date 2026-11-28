@@ -22,11 +22,28 @@ Sudoku em Nuxt 4 e Tailwind CSS, instalável como PWA, mobile first e 100% offli
 - Anotar tudo e destaque do número escolhido, com as células onde ele ainda pode entrar
 - Gráficos de tempo, pontuação e atividade
 - Compartilhar resultado como imagem, sem revelar o tabuleiro
-- Pedido de armazenamento permanente e lembrete de backup
+- Login com Google opcional (Firebase) para salvar e sincronizar o progresso entre aparelhos
 - Acessibilidade: contraste revisado, avisos para leitor de tela, números maiores e menos animações
 - Histórico de partidas, estatísticas por nível e prêmios
 - Temas claro, sépia e escuro, ou automático pelo sistema, com controle de brilho
 - Sons, vibração, animações e manter a tela acesa durante a partida
+
+## Login com Google (opcional)
+
+Sem configuração, o app funciona normalmente e a opção de login fica escondida. Para ativar:
+
+1. Crie um projeto em https://console.firebase.google.com (o plano gratuito é suficiente).
+2. Em **Authentication > Sign-in method**, ative o provedor **Google**.
+3. Em **Authentication > Settings > Authorized domains**, adicione o domínio do site (por exemplo, o domínio da Vercel).
+4. Em **Firestore Database**, crie o banco e publique as regras do arquivo `firestore.rules` deste repositório.
+5. Em **Project settings > Your apps**, crie um app Web e copie os valores para as variáveis de ambiente (veja `.env.example`):
+   - `NUXT_PUBLIC_FIREBASE_API_KEY`
+   - `NUXT_PUBLIC_FIREBASE_AUTH_DOMAIN`
+   - `NUXT_PUBLIC_FIREBASE_PROJECT_ID`
+   - `NUXT_PUBLIC_FIREBASE_APP_ID`
+6. Na Vercel, cadastre essas variáveis em **Settings > Environment Variables** e faça um novo deploy.
+
+Esses valores do Firebase são públicos por natureza; a proteção dos dados vem das regras do Firestore, que só permitem a cada usuário ler e gravar o próprio documento.
 
 ## Desenvolvimento
 
