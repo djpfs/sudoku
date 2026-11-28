@@ -1,5 +1,7 @@
 <script setup lang="ts">
-const { exportData, importData, deleteAll, usage } = useData()
+const { exportData, importData, deleteAll, usage, lastBackup } = useData()
+const storage = useStorageStatus()
+const { installed } = useInstall()
 const confirm = ref(false)
 const failed = ref(false)
 const size = ref(0)
@@ -43,10 +45,29 @@ const rights = [
         </div>
       </div>
 
-      <div class="px-2 text-[13px] text-muted">Espaço usado neste aparelho: {{ (size / 1024).toFixed(1) }} KB</div>
+      <div class="card overflow-hidden">
+        <div class="status flex items-center justify-between gap-3 px-5 py-3.5">
+          <span>Armazenamento permanente</span>
+          <span class="text-right font-semibold" :style="{ color: storage.persisted ? 'var(--primary)' : 'var(--muted)' }">
+            {{ storage.persisted ? 'Ativado' : storage.supported ? 'Não garantido' : 'Indisponível' }}
+          </span>
+        </div>
+        <div class="status flex items-center justify-between gap-3 px-5 py-3.5">
+          <span>Último backup</span>
+          <span class="font-semibold text-muted">{{ lastBackup ? formatDate(lastBackup) : 'Nunca' }}</span>
+        </div>
+        <div class="status flex items-center justify-between gap-3 px-5 py-3.5">
+          <span>Espaço usado</span>
+          <span class="font-semibold text-muted">{{ (size / 1024).toFixed(1) }} KB</span>
+        </div>
+      </div>
+      <p v-if="!storage.persisted" class="px-2 text-[13px] leading-relaxed text-muted">
+        {{ installed ? 'O sistema ainda não garantiu que os dados ficarão guardados para sempre.' : 'Jogando pelo navegador, o iPhone pode apagar os dados de sites que ficam alguns dias sem uso.' }}
+        Instale o app na tela inicial e exporte um backup de vez em quando para não perder nada.
+      </p>
 
       <div class="flex flex-col gap-3">
-        <button class="press w-full rounded-full py-4 font-bold text-white" style="background: var(--primary)" @click="exportData">Exportar meus dados</button>
+        <button class="press w-full rounded-full py-4 font-bold text-white" style="background: var(--primary-strong)" @click="exportData">Exportar meus dados</button>
         <button class="press w-full rounded-full bg-surface py-4 font-bold text-primary" @click="doImport">Importar dados</button>
         <p v-if="failed" class="text-center text-sm" style="color: var(--danger)">Arquivo inválido. Use um arquivo exportado por este app.</p>
         <button class="press w-full rounded-full py-4 font-bold" style="color: var(--danger)" @click="confirm = true">Apagar todos os meus dados</button>
@@ -68,6 +89,9 @@ const rights = [
 .hero {
   background: linear-gradient(140deg, #5e5ce6 0%, #2f86f0 100%);
   box-shadow: 0 14px 34px rgba(80, 90, 240, 0.3);
+}
+.status + .status {
+  border-top: 1px solid var(--line);
 }
 .right + .right {
   border-top: 1px solid var(--line);

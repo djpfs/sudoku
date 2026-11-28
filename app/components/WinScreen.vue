@@ -1,10 +1,31 @@
 <script setup lang="ts">
 import { levelInfo } from '~/utils/sudoku'
 import type { WinSummary } from '~/composables/useGame'
+import { TECHNIQUE_INFO, TECHNIQUE_TIER } from '~/utils/grader'
+import { shareResult } from '~/utils/share-card'
 
 const props = defineProps<{ summary: WinSummary }>()
-defineEmits<{ again: []; home: [] }>()
+const emit = defineEmits<{ again: []; home: [] }>()
 const settings = useSettings()
+const history = useHistory()
+const canRepeat = computed(() => isUnlocked(history.value, props.summary.level))
+const techniques = computed(() => props.summary.techniques.filter((t) => TECHNIQUE_TIER[t] > 1).map((t) => ({ id: t, ...TECHNIQUE_INFO[t] })))
+const title = computed(() => (props.summary.weekly ? 'Desafio semanal concluído!' : props.summary.daily ? 'Desafio concluído!' : props.summary.zen ? 'Resolvido!' : 'Excelente!'))
+const sharing = ref(false)
+const shareMsg = ref('')
+
+async function share() {
+  sharing.value = true
+  shareMsg.value = ''
+  const r = await shareResult(props.summary)
+  sharing.value = false
+  shareMsg.value = { shared: '', cancelled: '', downloaded: 'Imagem salva e texto copiado. É só colar na conversa.', copied: 'Texto copiado. É só colar na conversa.', failed: 'Não foi possível compartilhar neste navegador.' }[r]
+}
+
+function openLesson(lesson: string) {
+  emit('home')
+  navigateTo(`/me/howto/${lesson}`)
+}
 
 const shown = ref(0)
 onMounted(() => {
@@ -22,6 +43,7 @@ onMounted(() => {
 const level = computed(() => levelInfo(props.summary.level))
 const message = computed(() => {
   const s = props.summary
+  if (s.zen) return 'Partida concluída no seu ritmo, sem cronômetro e sem pontuação.'
   if (s.newBestScore) return 'Nova melhor pontuação neste nível!'
   if (s.newBestTime) return 'Novo recorde de tempo neste nível!'
   if (s.mistakes === 0 && s.hints === 0) return 'Partida perfeita: sem erros e sem dicas.'
@@ -51,20 +73,43 @@ const confetti = Array.from({ length: 36 }, (_, i) => ({
       <div class="trophy mb-5 flex h-28 w-28 items-center justify-center rounded-full">
         <Icon name="trophy" :size="64" :stroke="1.6" />
       </div>
-      <h2 class="text-[34px] font-extrabold leading-tight">{{ summary.daily ? 'Desafio concluído!' : 'Excelente!' }}</h2>
-      <p class="mt-2 text-white/80">{{ summary.daily ? formatLongDate(summary.daily) + ' · ' : '' }}{{ level.name }}</p>
+      <h2 class="text-[34px] font-extrabold leading-tight">{{ title }}</h2>
+      <p class="mt-2 text-white/90">{{ summary.daily ? formatLongDate(summary.daily) + ' · ' : '' }}{{ level.name }}{{ summary.zen ? ' · Modo zen' : '' }}</p>
 
-      <div class="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-white/70">Pontuação</div>
-      <div class="text-[56px] font-extrabold tabular-nums leading-none">{{ formatNumber(shown) }}</div>
+      <template v-if="!summary.zen">
+        <div class="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-white/80">Pontuação</div>
+        <div class="text-[56px] font-extrabold tabular-nums leading-none" :aria-label="`${formatNumber(summary.score)} pontos`">{{ formatNumber(shown) }}</div>
+      </template>
+
+      <div v-if="summary.milestone" class="mt-5 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left text-[#1c2433]">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white" style="background: linear-gradient(135deg, #ffb347, #ff6a3d)"><Icon name="flame" :size="22" /></span>
+        <div>
+          <div class="font-extrabold">{{ summary.milestone }} dias seguidos!</div>
+          <div class="text-sm text-[#4a5262]">Prêmio desbloqueado. {{ summary.milestone >= 7 ? 'Agora você ganha uma dica extra por partida enquanto mantiver a sequência.' : 'Seu bônus de sequência continua crescendo.' }}</div>
+        </div>
+      </div>
 
       <div v-if="settings.statsMessages" class="mt-5 rounded-2xl bg-white/15 px-4 py-3 text-[15px] font-medium backdrop-blur">{{ message }}</div>
 
       <div class="mt-6 w-full overflow-hidden rounded-3xl bg-white/10 text-left backdrop-blur">
-        <div class="row"><span>Tempo</span><b>{{ formatTime(summary.time) }}</b></div>
-        <div class="row"><span>Pontos de jogadas</span><b>{{ formatNumber(summary.base) }}</b></div>
-        <div class="row"><span>Bônus de conclusão</span><b>+{{ formatNumber(summary.bonus) }}</b></div>
+        <template v-if="!summary.zen">
+          <div class="row"><span>Tempo</span><b>{{ formatTime(summary.time) }}</b></div>
+          <div class="row"><span>Pontos de jogadas</span><b>{{ formatNumber(summary.base) }}</b></div>
+          <div class="row"><span>Bônus de conclusão{{ summary.weekly ? ' (em dobro)' : '' }}</span><b>+{{ formatNumber(summary.bonus) }}</b></div>
+          <div v-if="summary.streakBonus" class="row"><span>Sequência de {{ summary.streak }} dias</span><b>+{{ formatNumber(summary.streakBonus) }}</b></div>
+        </template>
+        <div v-else class="row"><span>Sequência de dias</span><b>{{ summary.streak }}</b></div>
         <div class="row"><span>Erros</span><b>{{ summary.mistakes }}</b></div>
         <div class="row"><span>Dicas usadas</span><b>{{ summary.hints }}</b></div>
+      </div>
+
+      <div v-if="techniques.length" class="mt-4 w-full text-left">
+        <div class="mb-2 text-[13px] font-semibold uppercase tracking-wider text-white/80">Técnicas que este tabuleiro exigiu</div>
+        <div class="flex flex-wrap gap-2">
+          <button v-for="t in techniques" :key="t.id" class="press flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-[14px] font-semibold" @click="openLesson(t.lesson)">
+            {{ t.name }}<Icon name="chevron" :size="14" :stroke="2.6" />
+          </button>
+        </div>
       </div>
 
       <div v-for="l in summary.unlocked" :key="l" class="mt-4 flex w-full items-center gap-3 rounded-2xl bg-white px-4 py-3 text-left text-[#1c2433]">
@@ -76,7 +121,11 @@ const confetti = Array.from({ length: 36 }, (_, i) => ({
       </div>
 
       <div class="mt-auto flex w-full flex-col gap-3 pt-8">
-        <button class="press w-full rounded-full bg-white py-4 text-lg font-bold text-[#2f7bf0]" @click="$emit('again')">Novo jogo · {{ level.name }}</button>
+        <button class="press flex w-full items-center justify-center gap-2 rounded-full bg-white py-4 text-lg font-bold text-[#1c56d6] disabled:opacity-70" :disabled="sharing" @click="share">
+          <Icon name="share" :size="22" />{{ sharing ? 'Gerando imagem...' : 'Compartilhar resultado' }}
+        </button>
+        <p v-if="shareMsg" class="text-[14px] font-medium text-white/90" role="status">{{ shareMsg }}</p>
+        <button v-if="canRepeat" class="press w-full rounded-full bg-white/15 py-4 text-lg font-bold text-white" @click="$emit('again')">Novo jogo · {{ level.name }}{{ summary.zen ? ' zen' : '' }}</button>
         <button class="press w-full rounded-full bg-white/15 py-4 text-lg font-bold text-white" @click="$emit('home')">Início</button>
       </div>
     </div>
@@ -85,7 +134,7 @@ const confetti = Array.from({ length: 36 }, (_, i) => ({
 
 <style scoped>
 .win {
-  background: radial-gradient(120% 80% at 50% 0%, #4aa3ff 0%, #2f7bf0 40%, #1c4fb8 100%);
+  background: radial-gradient(120% 80% at 50% 0%, #3a8ff0 0%, #1f66d6 40%, #143f9e 100%);
 }
 .trophy {
   background: radial-gradient(circle at 30% 30%, #ffe27a, #ffb400);

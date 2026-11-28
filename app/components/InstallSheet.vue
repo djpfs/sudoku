@@ -49,7 +49,7 @@ const androidSteps = [
           <div class="rounded-2xl bg-surface2 px-2 py-3"><Icon name="wifiOff" :size="20" class="mx-auto mb-1 text-primary" />Funciona offline</div>
         </div>
 
-        <button v-if="canPrompt" class="press mt-5 w-full rounded-full py-4 text-lg font-bold text-white" style="background: var(--primary)" @click="prompt">Instalar agora</button>
+        <button v-if="canPrompt" class="press mt-5 w-full rounded-full py-4 text-lg font-bold text-white" style="background: var(--primary-strong)" @click="prompt">Instalar agora</button>
 
         <div class="card mt-5 grid grid-cols-2 gap-1 p-1" style="background: var(--surface-2)">
           <button
@@ -67,7 +67,7 @@ const androidSteps = [
           <li v-for="(s, i) in tab === 'ios' ? iosSteps : androidSteps" :key="tab + i" class="flex items-center gap-4">
             <span class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full" style="background: var(--primary-soft); color: var(--primary)">
               <Icon :name="s.icon" :size="21" />
-              <span class="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style="background: var(--primary)">{{ i + 1 }}</span>
+              <span class="absolute -left-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold text-white" style="background: var(--primary-strong)">{{ i + 1 }}</span>
             </span>
             <span class="text-[15px] leading-snug">{{ s.text }}</span>
           </li>

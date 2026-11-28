@@ -1,49 +1,32 @@
+import { grade, type Technique } from './grader'
+
 export type Level = 'easy' | 'medium' | 'hard' | 'expert' | 'master' | 'extreme'
 
 export interface LevelInfo {
   id: Level
   name: string
-  clues: number
-  attempts: number
-  needsTechnique: boolean
-  singlesOnly: boolean
+  target: number
+  minTier: number
+  maxTier: number
   points: number
   bonus: number
+  description: string
   unlock?: { from: Level; wins: number }
 }
 
 export const LEVELS: LevelInfo[] = [
-  { id: 'easy', name: 'Fácil', clues: 40, attempts: 1, needsTechnique: false, singlesOnly: true, points: 10, bonus: 500 },
-  { id: 'medium', name: 'Médio', clues: 33, attempts: 2, needsTechnique: false, singlesOnly: true, points: 15, bonus: 1000 },
-  { id: 'hard', name: 'Difícil', clues: 28, attempts: 3, needsTechnique: false, singlesOnly: false, points: 25, bonus: 2000 },
-  { id: 'expert', name: 'Especialista', clues: 25, attempts: 6, needsTechnique: true, singlesOnly: false, points: 35, bonus: 3500, unlock: { from: 'hard', wins: 5 } },
-  { id: 'master', name: 'Mestre', clues: 24, attempts: 10, needsTechnique: true, singlesOnly: false, points: 50, bonus: 5000, unlock: { from: 'expert', wins: 10 } },
-  { id: 'extreme', name: 'Extremo', clues: 22, attempts: 16, needsTechnique: true, singlesOnly: false, points: 70, bonus: 8000, unlock: { from: 'master', wins: 14 } },
+  { id: 'easy', name: 'Fácil', target: 40, minTier: 1, maxTier: 1, points: 10, bonus: 500, description: 'Resolvido só com técnicas básicas e muitos números iniciais' },
+  { id: 'medium', name: 'Médio', target: 32, minTier: 1, maxTier: 1, points: 15, bonus: 1000, description: 'Técnicas básicas com menos números iniciais' },
+  { id: 'hard', name: 'Difícil', target: 26, minTier: 2, maxTier: 2, points: 25, bonus: 2000, description: 'Exige apontadores ou redução bloco/linha' },
+  { id: 'expert', name: 'Especialista', target: 24, minTier: 3, maxTier: 3, points: 35, bonus: 3500, description: 'Exige pares ou triplas', unlock: { from: 'hard', wins: 5 } },
+  { id: 'master', name: 'Mestre', target: 22, minTier: 4, maxTier: 5, points: 50, bonus: 5000, description: 'Exige X-Wing, Y-Wing ou Swordfish', unlock: { from: 'expert', wins: 10 } },
+  { id: 'extreme', name: 'Extremo', target: 20, minTier: 6, maxTier: 6, points: 70, bonus: 8000, description: 'Vai além de todas as técnicas do guia', unlock: { from: 'master', wins: 14 } },
 ]
 
 export const levelInfo = (id: Level) => LEVELS.find((l) => l.id === id) ?? LEVELS[0]!
 
-export const ROW = (i: number) => Math.floor(i / 9)
-export const COL = (i: number) => i % 9
-export const BOX = (i: number) => Math.floor(ROW(i) / 3) * 3 + Math.floor(COL(i) / 3)
-
-export const PEERS: number[][] = Array.from({ length: 81 }, (_, i) => {
-  const set = new Set<number>()
-  for (let j = 0; j < 81; j++) {
-    if (j !== i && (ROW(j) === ROW(i) || COL(j) === COL(i) || BOX(j) === BOX(i))) set.add(j)
-  }
-  return [...set]
-})
-
-export const UNITS: { kind: 'row' | 'col' | 'box'; index: number; cells: number[] }[] = [
-  ...Array.from({ length: 9 }, (_, r) => ({ kind: 'row' as const, index: r, cells: Array.from({ length: 9 }, (_, c) => r * 9 + c) })),
-  ...Array.from({ length: 9 }, (_, c) => ({ kind: 'col' as const, index: c, cells: Array.from({ length: 9 }, (_, r) => r * 9 + c) })),
-  ...Array.from({ length: 9 }, (_, b) => ({
-    kind: 'box' as const,
-    index: b,
-    cells: Array.from({ length: 9 }, (_, k) => (Math.floor(b / 3) * 3 + Math.floor(k / 3)) * 9 + (b % 3) * 3 + (k % 3)),
-  })),
-]
+export { ROW, COL, BOX, PEERS, UNITS } from './grid'
+import { ROW, COL, BOX, PEERS, UNITS } from './grid'
 
 export function mulberry32(seed: number) {
   let a = seed >>> 0
@@ -196,6 +179,8 @@ export function solvableWithSingles(puzzle: number[]) {
 export interface Puzzle {
   puzzle: string
   solution: string
+  tier: number
+  techniques: Technique[]
 }
 
 function carve(solution: number[], target: number, rnd: () => number) {
@@ -212,26 +197,23 @@ function carve(solution: number[], target: number, rnd: () => number) {
   return { puzzle, clues }
 }
 
+const MAX_ATTEMPTS = 500
+
 export function generate(level: Level, seed = Math.floor(Math.random() * 2 ** 32)): Puzzle {
   const info = levelInfo(level)
   const rnd = mulberry32(seed)
-  let best: { puzzle: number[]; solution: number[]; clues: number; score: number } | null = null
-  for (let attempt = 0; attempt < info.attempts * 3; attempt++) {
+  let best: { puzzle: number[]; solution: number[]; penalty: number; tier: number; techniques: Technique[] } | null = null
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const solution = solveInternal(Array(81).fill(0), 1, rnd).solution!
-    const { puzzle, clues } = carve(solution, info.clues, rnd)
-    const singles = solvableWithSingles(puzzle)
-    if (info.singlesOnly && !singles) continue
-    let score = Math.abs(clues - info.clues) * 10
-    if (info.needsTechnique && singles) score += 25
-    if (!best || score < best.score) best = { puzzle, solution, clues, score }
-    if (score === 0 || (attempt + 1 >= info.attempts && best.score <= 10)) break
+    const { puzzle, clues } = carve(solution, info.target, rnd)
+    const g = grade(puzzle)
+    const tierGap = g.tier < info.minTier ? info.minTier - g.tier : g.tier > info.maxTier ? g.tier - info.maxTier : 0
+    const clueGap = info.minTier <= 1 ? Math.abs(clues - info.target) : Math.max(0, clues - info.target - 3)
+    const penalty = tierGap * 100 + clueGap
+    if (!best || penalty < best.penalty) best = { puzzle, solution, penalty, tier: g.tier, techniques: g.techniques }
+    if (penalty === 0) break
   }
-  if (!best) {
-    const solution = solveInternal(Array(81).fill(0), 1, rnd).solution!
-    const { puzzle, clues } = carve(solution, info.clues, rnd)
-    best = { puzzle, solution, clues, score: 0 }
-  }
-  return { puzzle: best.puzzle.join(''), solution: best.solution.join('') }
+  return { puzzle: best!.puzzle.join(''), solution: best!.solution.join(''), tier: best!.tier, techniques: best!.techniques }
 }
 
 export interface Hint {

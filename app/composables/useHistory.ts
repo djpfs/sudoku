@@ -4,6 +4,8 @@ export interface MatchRecord {
   id: string
   level: Level
   daily?: string
+  weekly?: string
+  zen?: boolean
   startedAt: number
   finishedAt: number
   time: number
@@ -31,6 +33,7 @@ export interface LevelStats {
 export function computeStats(records: MatchRecord[], level?: Level): LevelStats {
   const list = records.filter((r) => !level || r.level === level).sort((a, b) => a.finishedAt - b.finishedAt)
   const wins = list.filter((r) => r.result === 'won')
+  const timed = wins.filter((r) => !r.zen)
   let streak = 0
   let bestStreak = 0
   for (const r of list) {
@@ -44,10 +47,10 @@ export function computeStats(records: MatchRecord[], level?: Level): LevelStats 
     won: wins.length,
     winRate: list.length ? Math.round((wins.length / list.length) * 100) : 0,
     perfect: wins.filter((r) => r.mistakes === 0 && r.hints === 0).length,
-    bestTime: wins.length ? Math.min(...wins.map((r) => r.time)) : null,
-    avgTime: wins.length ? Math.round(wins.reduce((a, r) => a + r.time, 0) / wins.length) : null,
-    bestScore: wins.length ? Math.max(...wins.map((r) => r.score)) : 0,
-    avgScore: wins.length ? Math.round(wins.reduce((a, r) => a + r.score, 0) / wins.length) : 0,
+    bestTime: timed.length ? Math.min(...timed.map((r) => r.time)) : null,
+    avgTime: timed.length ? Math.round(timed.reduce((a, r) => a + r.time, 0) / timed.length) : null,
+    bestScore: timed.length ? Math.max(...timed.map((r) => r.score)) : 0,
+    avgScore: timed.length ? Math.round(timed.reduce((a, r) => a + r.score, 0) / timed.length) : 0,
     streak,
     bestStreak,
   }

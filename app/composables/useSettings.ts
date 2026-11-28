@@ -20,6 +20,10 @@ export interface Settings {
   highlightIdentical: boolean
   hideUsed: boolean
   showRemaining: boolean
+  highlightPossible: boolean
+  bigNumbers: boolean
+  reduceMotion: boolean
+  backupReminder: boolean
   autoRemoveNotes: boolean
   highlightCombos: boolean
   bestMove: boolean
@@ -47,6 +51,10 @@ export const defaultSettings = (): Settings => ({
   highlightIdentical: true,
   hideUsed: true,
   showRemaining: true,
+  highlightPossible: true,
+  bigNumbers: false,
+  reduceMotion: false,
+  backupReminder: true,
   autoRemoveNotes: true,
   highlightCombos: true,
   bestMove: true,

@@ -41,7 +41,7 @@ onMounted(async () => {
       </div>
       <button
         class="press mt-6 flex w-full items-center justify-center gap-2 rounded-full py-4 font-bold text-white disabled:opacity-60"
-        style="background: var(--primary)"
+        style="background: var(--primary-strong)"
         :disabled="state.checking || state.applying || !online"
         @click="state.available ? apply() : lookup()"
       >

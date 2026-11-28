@@ -35,7 +35,7 @@ function clear() {
           v-for="f in [{ id: 'all', l: 'Todas' }, { id: 'won', l: 'Vitórias' }, { id: 'lost', l: 'Derrotas' }] as const"
           :key="f.id"
           class="press rounded-[16px] py-2.5 text-sm font-semibold"
-          :style="filter === f.id ? { background: 'var(--primary)', color: '#fff' } : { color: 'var(--muted)' }"
+          :style="filter === f.id ? { background: 'var(--primary-strong)', color: '#fff' } : { color: 'var(--muted)' }"
           @click="filter = f.id"
         >
           {{ f.l }}

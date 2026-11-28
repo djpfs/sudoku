@@ -80,9 +80,9 @@ const touchEnd = (e: TouchEvent) => {
 
       <div class="mt-auto flex gap-3 pt-6">
         <button class="press flex-1 rounded-full bg-surface py-4 font-bold text-primary disabled:opacity-40" :disabled="step === 0" @click="go(-1)">Anterior</button>
-        <button v-if="!isLast" class="press flex-1 rounded-full py-4 font-bold text-white" style="background: var(--primary)" @click="go(1)">Próximo</button>
-        <NuxtLink v-else-if="next" :to="`/me/howto/${next.id}`" class="press flex-1 rounded-full py-4 text-center font-bold text-white" style="background: var(--primary)">Próxima técnica</NuxtLink>
-        <NuxtLink v-else to="/me/howto" class="press flex-1 rounded-full py-4 text-center font-bold text-white" style="background: var(--primary)">Concluir</NuxtLink>
+        <button v-if="!isLast" class="press flex-1 rounded-full py-4 font-bold text-white" style="background: var(--primary-strong)" @click="go(1)">Próximo</button>
+        <NuxtLink v-else-if="next" :to="`/me/howto/${next.id}`" class="press flex-1 rounded-full py-4 text-center font-bold text-white" style="background: var(--primary-strong)">Próxima técnica</NuxtLink>
+        <NuxtLink v-else to="/me/howto" class="press flex-1 rounded-full py-4 text-center font-bold text-white" style="background: var(--primary-strong)">Concluir</NuxtLink>
       </div>
     </div>
   </div>

@@ -1,21 +1,59 @@
-const KEYS = ['sudoku:settings', 'sudoku:history', 'sudoku:game', 'sudoku:requests', 'sudoku:lessons', 'sudoku:firstSeen']
+const KEYS = ['sudoku:settings', 'sudoku:history', 'sudoku:game', 'sudoku:requests', 'sudoku:lessons', 'sudoku:firstSeen', 'sudoku:lastBackup']
+
+const storage = reactive({ supported: false, persisted: null as boolean | null })
+
+export async function protectStorage() {
+  const s = typeof navigator !== 'undefined' ? navigator.storage : undefined
+  if (!s?.persisted) return
+  storage.supported = true
+  try {
+    storage.persisted = await s.persisted()
+    if (!storage.persisted && s.persist) storage.persisted = await s.persist()
+  } catch {
+    storage.persisted = false
+  }
+}
+
+export const useStorageStatus = () => storage
 
 export function useData() {
-  function exportData() {
+  const lastBackup = persisted<number>('sudoku:lastBackup', () => 0)
+  async function exportData(): Promise<'shared' | 'downloaded' | 'cancelled'> {
     const data: Record<string, unknown> = { app: 'sudoku', version: 2, exportedAt: new Date().toISOString() }
     for (const k of KEYS) {
       const raw = localStorage.getItem(k)
       if (raw) data[k] = JSON.parse(raw)
     }
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+    const name = `sudoku-backup-${dateKey()}.json`
+    const json = JSON.stringify(data, null, 2)
+    const mark = () => {
+      try {
+        localStorage.setItem('sudoku:lastBackup', JSON.stringify(Date.now()))
+      } catch {}
+      lastBackup.value = Date.now()
+    }
+    const mobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))
+    try {
+      const file = new File([json], name, { type: 'application/json' })
+      if (mobile && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Backup do Sudoku' })
+        mark()
+        return 'shared'
+      }
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return 'cancelled'
+    }
+    const blob = new Blob([json], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `sudoku-dados-${dateKey()}.json`
+    a.download = name
     document.body.appendChild(a)
     a.click()
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
+    mark()
+    return 'downloaded'
   }
 
   function importData(): Promise<boolean> {
@@ -53,5 +91,5 @@ export function useData() {
     return bytes
   }
 
-  return { exportData, importData, deleteAll, usage }
+  return { exportData, importData, deleteAll, usage, lastBackup }
 }
