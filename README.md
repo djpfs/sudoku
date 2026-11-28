@@ -1,5 +1,7 @@
 # Sudoku
 
+Jogue em [sudoku.mylinks.dev](https://sudoku.mylinks.dev).
+
 Sudoku em Nuxt 4 e Tailwind CSS, instalável como PWA, mobile first e 100% offline. Sem anúncios.
 
 <div style="width: 100%; display: flex; justify-content: center;">
@@ -37,10 +39,10 @@ Sem configuração, o app funciona normalmente e a opção de login fica escondi
 Com as CLIs `firebase` e `gcloud` logadas na sua conta, rode na raiz do projeto:
 
 ```bash
-scripts/setup-firebase.sh <dominio-do-site> [id-do-projeto]
+scripts/setup-firebase.sh [dominio-do-site] [id-do-projeto]
 ```
 
-O script cria o projeto, o app Web, o Firestore com as regras de `firestore.rules`, autoriza o domínio e grava `firebase.config.json`. Falta só ativar o provedor Google no console (o script mostra o link) e fazer commit de `firebase.config.json`; não é preciso cadastrar variáveis na Vercel.
+Sem argumentos, o domínio usado é `sudoku.mylinks.dev`. O script cria o projeto, o app Web, o Firestore com as regras de `firestore.rules`, autoriza o domínio e grava `firebase.config.json`. Falta só ativar o provedor Google no console (o script mostra o link) e fazer commit de `firebase.config.json`; não é preciso cadastrar variáveis na Vercel.
 
 ### Configuração manual
 
