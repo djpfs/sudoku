@@ -13,17 +13,17 @@ const box = [30, 31, 32, 39, 40, 41, 48, 49, 50]
       <div class="card p-4">
         <h2 class="mb-1 text-lg font-bold">1. Linhas</h2>
         <p class="mb-3 text-muted">Cada linha deve conter os números de 1 a 9, sem repetição.</p>
-        <MiniGrid :values="sample" :mark="row" />
+        <MiniGrid :values="sample" :area="row" />
       </div>
       <div class="card p-4">
         <h2 class="mb-1 text-lg font-bold">2. Colunas</h2>
         <p class="mb-3 text-muted">Cada coluna deve conter os números de 1 a 9, sem repetição.</p>
-        <MiniGrid :values="sample" :mark="col" />
+        <MiniGrid :values="sample" :area="col" />
       </div>
       <div class="card p-4">
         <h2 class="mb-1 text-lg font-bold">3. Blocos</h2>
         <p class="mb-3 text-muted">Cada bloco de 3 × 3 deve conter os números de 1 a 9, sem repetição.</p>
-        <MiniGrid :values="sample" :mark="box" />
+        <MiniGrid :values="sample" :area="box" />
       </div>
       <p class="text-muted">Todo sudoku deste aplicativo tem exatamente uma solução, e ela pode ser encontrada apenas com lógica, sem precisar chutar.</p>
     </article>

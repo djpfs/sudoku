@@ -1,3 +1,5 @@
+import { LESSONS } from './app/utils/lessons'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   ssr: false,
@@ -10,6 +12,11 @@ export default defineNuxtConfig({
     },
   },
   modules: ['@vite-pwa/nuxt'],
+  nitro: {
+    prerender: {
+      routes: LESSONS.map((l) => `/me/howto/${l.id}`),
+    },
+  },
   app: {
     head: {
       title: 'Sudoku',
