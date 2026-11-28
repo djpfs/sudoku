@@ -1,3 +1,3 @@
 export default defineNuxtPlugin(() => {
-  startUpdates()
+  startUpdates(String(useRuntimeConfig().app.buildId ?? ''))
 })

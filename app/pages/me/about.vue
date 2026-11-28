@@ -10,7 +10,7 @@ async function lookup() {
     state.dismissed = false
     return
   }
-  result.value = 'Você já está usando a versão mais recente.'
+  result.value = state.failed ? 'Não foi possível verificar agora. Tente novamente em instantes.' : 'Você já está usando a versão mais recente.'
 }
 
 const online = ref(true)
