@@ -15,5 +15,8 @@
     "nuxt": "^4.7.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.19"
+  },
+  "engines": {
+    "node": "26.x"
   }
 }
