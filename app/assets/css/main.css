@@ -212,3 +212,10 @@ html {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
 }
+
+html.locked,
+html.locked body {
+  overflow: hidden;
+  height: 100%;
+  overscroll-behavior: none;
+}

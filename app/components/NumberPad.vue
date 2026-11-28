@@ -48,7 +48,7 @@ function cancel() {
       v-for="d in 9"
       :key="d"
       type="button"
-      class="pad press relative flex flex-col items-center justify-center rounded-2xl py-1"
+      class="pad press relative flex flex-col items-center justify-center rounded-2xl py-1.5"
       :class="{ locked: ui.lockedDigit === d, gone: settings.hideUsed && counts[d] >= 9 }"
       :disabled="settings.hideUsed && counts[d] >= 9"
       :aria-label="`Número ${d}`"
@@ -58,7 +58,7 @@ function cancel() {
       @contextmenu.prevent
     >
       <span class="digit">{{ d }}</span>
-      <span class="left">{{ 9 - counts[d] }}</span>
+      <span v-if="settings.showRemaining" class="left">{{ 9 - counts[d] }}</span>
     </button>
   </div>
 </template>
@@ -71,8 +71,11 @@ function cancel() {
   -webkit-touch-callout: none;
   touch-action: manipulation;
 }
+.pad {
+  min-height: clamp(58px, calc(100dvh - 640px), 104px);
+}
 .digit {
-  font-size: clamp(30px, 10vw, 46px);
+  font-size: clamp(32px, min(12vw, 7dvh), 56px);
   line-height: 1.05;
   font-weight: 400;
 }

@@ -84,6 +84,7 @@ function setTheme(id: ThemeMode) {
       <SettingRow v-model="s.highlightAreas" label="Destacar áreas" description="Destacar um bloco, coluna e linha para a célula selecionada" />
       <SettingRow v-model="s.highlightIdentical" label="Destacar números idênticos" description="Ao selecionar uma célula com um número, o mesmo número é destacado em toda a tabela" />
       <SettingRow v-model="s.hideUsed" label="Ocultar números usados" description="Ocultar números que já foram colocados em 9 células diferentes" />
+      <SettingRow v-model="s.showRemaining" label="Mostrar números restantes" description="Exibir abaixo de cada número do teclado quantas vezes ele ainda falta no tabuleiro" />
       <SettingRow v-model="s.autoRemoveNotes" label="Remover anotações automaticamente" description="Remover um número de todas as anotações quando ele for adicionado a uma célula" />
       <SettingRow v-model="s.highlightCombos" label="Destacar combos" description="Exibir efeitos animados quando você completa um grupo de células" />
       <SettingRow v-model="s.bestMove" label="Melhor jogada" description="Exibir uma mensagem após uma ótima jogada" />
