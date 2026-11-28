@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { canInstall, install } = useInstall()
+const { installed, install } = useInstall()
 const history = useHistory()
 </script>
 
@@ -37,7 +37,7 @@ const history = useHistory()
         <MenuRow label="Preferências de privacidade" icon="userCheck" color="#12b5cb" to="/me/privacy-preferences" />
       </div>
 
-      <div v-if="canInstall" class="card overflow-hidden">
+      <div v-if="!installed" class="card overflow-hidden">
         <MenuRow label="Instalar aplicativo" icon="download" color="#30d158" @click="install" />
       </div>
     </div>
