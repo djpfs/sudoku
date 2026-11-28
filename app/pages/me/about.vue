@@ -14,12 +14,10 @@ async function lookup() {
 }
 
 const online = ref(true)
-const sw = ref(false)
 onMounted(async () => {
   online.value = navigator.onLine
   window.addEventListener('online', () => (online.value = true))
   window.addEventListener('offline', () => (online.value = false))
-  sw.value = !!(await navigator.serviceWorker?.getRegistration())
 })
 </script>
 
@@ -38,7 +36,7 @@ onMounted(async () => {
         </div>
         <div class="flex items-center justify-between border-t px-5 py-4" style="border-color: var(--line)">
           <span>Modo offline</span>
-          <span class="font-semibold" :style="{ color: sw ? 'var(--primary)' : 'var(--muted)' }">{{ sw ? 'Pronto' : 'Preparando' }}</span>
+          <span class="font-semibold" :style="{ color: state.offline === 'ready' ? 'var(--primary)' : 'var(--muted)' }">{{ { ready: 'Pronto', pending: 'Preparando', unavailable: 'Indisponível' }[state.offline] }}</span>
         </div>
       </div>
       <button
